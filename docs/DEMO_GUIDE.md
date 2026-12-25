@@ -4,18 +4,17 @@
 
 Start the app using [Local setup](LOCAL_SETUP.md). Confirm `/api/health` reports `sarvamConfigured: true` before presenting any live provider result. If no key is configured, show the UI and automated mocked tests only; the browser app does not provide fake translations.
 
-## Bidirectional live demo
+## Two-way Traveller Mode demo
 
-1. Open BashaBridge and select Telugu -> English.
-2. Tap the microphone, speak a short Telugu sentence, and tap stop. The recording duration and playback controls remain visible.
-3. Show the Saaras transcript and compare it with the recording. Edit the transcript if needed; the machine transcript remains visible as an unchanged reference.
-4. Run or retry translation. Show the English text and the MeaningGuard review, including any flagged numbers, currency, name, address, direction, negation, or instruction detail.
-5. Play the English voice output when Bulbul is listed for English.
-6. Swap the pair in place to English -> Telugu.
-7. Record a short English sentence and show the recognized English text.
-8. Show the Telugu translation and play it when supported by Bulbul.
-9. Correct a transcript and run translation again. Point out the stale-result label until the new translation completes.
-10. Open Conversation or History to show saved local items and their original/translated text; clear history to demonstrate deletion.
+1. Open Traveller Mode and choose Telugu as the Indian language.
+2. Start a conversation. Confirm “I speak Telugu” is selected.
+3. Record a short Telugu directions question, stop recording, and translate the turn. Show the original Telugu transcript and English translation. Play the English output when Bulbul is available.
+4. Select “Other person speaks English.” Record a short English reply and translate it. Show and play the Telugu translation when Bulbul is available.
+5. Edit one transcript or translation. The edited value changes while its machine-generated reference remains available.
+6. Review any MeaningGuard warning and compare its original and translated evidence. Mark it reviewed only after checking it.
+7. Pause and resume, then end the conversation. Open Conversation history to revisit the complete turns, and clear saved conversations to demonstrate deletion.
+
+Only claim live provider output when the server has a configured Sarvam key and the current request succeeded. If showing automated tests or another mocked environment, label those responses as mocked; the app does not substitute fake provider results.
 
 ## Honest demo notes
 
