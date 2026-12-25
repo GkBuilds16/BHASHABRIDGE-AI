@@ -9,8 +9,14 @@ export type FamilyPreferences = {
   textSize: "normal" | "large" | "extra-large";
   speechOutput: "audio" | "text";
 };
-export const defaultPreferences: FamilyPreferences = { yourName: "You", preferredLanguage: "te-IN", recipientName: "Family", recipientLanguage: "hi-IN", relationship: "Family member", textSize: "large", speechOutput: "audio" };
+export const defaultPreferences: FamilyPreferences = { yourName: "You", preferredLanguage: "te-IN", recipientName: "Other person", recipientLanguage: "en-IN", relationship: "Speaker", textSize: "large", speechOutput: "audio" };
 export function readPreferences(): FamilyPreferences {
-  try { return { ...defaultPreferences, ...JSON.parse(localStorage.getItem("familybridge-preferences") || "{}") }; }
-  catch { return defaultPreferences; }
+  try {
+    const saved = JSON.parse(localStorage.getItem("bashabridge-preferences") || localStorage.getItem("familybridge-preferences") || "{}") as Partial<FamilyPreferences>;
+    const preferredLanguage = saved.preferredLanguage || defaultPreferences.preferredLanguage;
+    const recipientLanguage = preferredLanguage === "en-IN"
+      ? (saved.recipientLanguage && saved.recipientLanguage !== "en-IN" ? saved.recipientLanguage : "te-IN")
+      : "en-IN";
+    return { ...defaultPreferences, ...saved, preferredLanguage, recipientLanguage };
+  } catch { return defaultPreferences; }
 }

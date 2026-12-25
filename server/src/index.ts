@@ -56,6 +56,7 @@ app.post("/api/translate", apiReady, async (req, res) => {
   const { text, sourceLanguage, targetLanguage, style } = parsed.data;
   const source = sourceLanguage === "auto" ? "auto" : lang.safeParse(sourceLanguage).success ? sourceLanguage : null;
   if (!source) return res.status(400).json({ error: "Unsupported source language." });
+  if (source === targetLanguage || (source !== "en-IN" && targetLanguage !== "en-IN")) return res.status(422).json({ error: "Choose English and one supported Indian language, then swap direction to reply." });
   const decision = resolveTranslationRoute(source, targetLanguage, style, text.length);
   if ("error" in decision) return res.status(422).json({ error: decision.error });
   const { model, mode, style: actualStyle } = decision.route;
@@ -87,4 +88,4 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   if (error instanceof multer.MulterError) return res.status(error.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({ error: error.code === "LIMIT_FILE_SIZE" ? "Audio must be 12 MB or smaller." : "Upload one audio file at a time." });
   return res.status(400).json({ error: "Audio upload was not accepted. Use WAV, MP3, AAC, FLAC, OGG, M4A, or WebM." });
 });
-app.listen(port, () => console.log(`FamilyBridge API listening on ${port}; Sarvam ${client ? "configured" : "not configured"}`));
+app.listen(port, () => console.log(`BashaBridge API listening on ${port}; Sarvam ${client ? "configured" : "not configured"}`));

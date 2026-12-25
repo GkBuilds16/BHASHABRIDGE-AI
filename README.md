@@ -1,13 +1,14 @@
-# FamilyBridge AI
+# BashaBridge AI
 
-**No language barrier between generations.** FamilyBridge helps relatives speak in the Indian languages they know. Send a voice message, review the original and translated text, then generate a translated voice for the person you care about.
+**Speak Your Language. Understand the World.** BashaBridge helps people communicate through two-way voice translation between English and supported Indian languages. It is designed for visitors to India and residents speaking across language barriers.
 
-Built for Sarvam AI Year-End Hackathon 2026 · **Call Family More**
+Built for Sarvam AI Year-End Hackathon 2026 · **Voice-first communication across languages**
 
-## The family experience
+## The communication experience
 
-- Home page centered on a voice message and a two-person family conversation.
-- On-device family preferences: display names, relationship, both preferred languages, and reading size. These settings are local to this browser and do not create an account.
+- Voice translator for Indian language ? English and English ? Indian language, with language swapping in place.
+- Traveller Mode with larger controls; two-person conversation and local history.
+- On-device language and accessibility preferences: two speaker labels, the preferred language pair, speech output and reading size. These settings are local to this browser and do not create an account.
 - Voice message flow: record/upload → Saaras v4 transcript → model-routed translation → Bulbul v4 Flash voice generation. Both text sides remain editable, and the original recording can be replayed during the current page session.
 - Two-way, turn-by-turn message history with original/translated text, timestamps, and reply direction.
 - MeaningGuard: user-added names/terms and exact-number checks that prompt review. This is a text heuristic, not a semantic score.
@@ -29,7 +30,7 @@ React + TypeScript + Vite (web)
    └─ Bulbul v4 Flash → translated WAV voice
 ```
 
-The API key stays in the backend environment. No MongoDB or authentication is present: preferences and text history stay in browser local storage. Family messages are not synced between devices and are not protected by account-level authorization.
+The API key stays in the backend environment. No MongoDB or authentication is present: preferences and text history stay in browser local storage. Conversation messages are not synced between devices and are not protected by account-level authorization.
 
 ## Sarvam integration
 
@@ -59,7 +60,7 @@ npm test
 npm run build
 ```
 
-The focused Node test suite covers language/model routing, model length limits, upload MIME, empty files, duration and size. It does not replace live Sarvam integration tests, browser microphone tests, family access-control tests, or a full e2e suite.
+The focused Node test suite covers language/model routing, model length limits, upload MIME, empty files, duration and size. It does not replace live Sarvam integration tests, browser microphone tests, account access-control tests, or a full e2e suite.
 
 ## Deployment
 

@@ -1,49 +1,38 @@
-# Existing project audit
+﻿# BashaBridge AI: repository audit
 
-Audit date: 2026-12-25. This report describes the repository at commit `9d49354` before the FamilyBridge transformation. Transformation status is recorded in `docs/TRANSFORMATION_PLAN.md` and `docs/BUILD_LOG.md`.
+Audit date: 2026-12-25. Audited commit `06baf07` and its parent `9d49354`. The worktree was clean at the start of this audit.
 
-## Repository and Git
+## Repository and change history
 
-- The checkout started as an empty worktree and received one local root commit for the BhashaBridge scaffold.
-- Current branch is `main`; `origin` points to the configured GitHub repository, but remote refs and push cannot be accessed in this environment because GitHub credentials are unavailable.
-- No pre-existing user changes were present when this transformation began.
-- `.env`, node_modules, build output, local Sarvam skills and skill lock are ignored. No API key is in tracked files.
+The repository is a React 19, TypeScript, Vite, Express 5 application. Commit `06baf07` changed the original BhashaBridge translator into FamilyBridge: it added family preferences and home/profile/conversation screens, recipient-oriented copy, large-message mode, local history and MeaningGuard term review. It also extended language/audio preferences and privacy copy. The translation backend and Sarvam language routing remained reusable. This product direction is now being changed back to a general two-way Indian-language/English communication tool.
 
-## Architecture
+## Existing implementation
 
-- Frontend: React 19, TypeScript, Vite, React Router, Axios and Lucide React under `web/`.
-- Backend: Express 5 and TypeScript under `server/`; a single `server/src/index.ts` owns route setup, request validation, SDK client, model routing and error handling.
-- Shared capability table: `server/src/languages.ts`, served by `GET /api/languages`.
-- Persistence: no database or account system. Translation history is browser local storage. Audio is held in browser/backend memory for a request and not intentionally persisted.
-- Deployment: Vite proxy supports local development; `VITE_API_BASE` and `CLIENT_ORIGIN` provide a split-host path. No provider/deployment configuration has been tested in a hosted environment.
-- Tests: no Vitest, React Testing Library, Supertest or Playwright suite existed. `evaluation/evaluate.mjs` is a standalone benchmark calculator, not an application test suite.
+- `web/`: React app with microphone recording/upload, editable transcript and translation, text input, playback, share/copy, local history, language selection, browser signal checks and conversation components.
+- `server/`: Express routes for health, language capabilities, Saaras transcription, translation routing and Bulbul speech. Zod request validation, Helmet, CORS, rate limiting and in-memory upload buffering are present.
+- `server/src/languages.ts`: centralized capability registry. Sarvam Translate is marked for the supported 23 language codes; Mayura and Bulbul have narrower capability flags. Preserve these per-product distinctions.
+- `evaluation/`: reference-driven evaluation script and currently empty reference data. No quality score is claimed.
+- Tests: Node test runner covers audio validation and model routing. No frontend or browser end-to-end test harness is configured.
 
-## Existing workflows and reuse
+## Reusable functionality and limits
 
-- `POST /api/transcribe`: official SDK Saaras v4 REST, code-mixed mode, language choice/auto-detection, 12 keyterms. REST use is limited to 30 seconds by the app.
-- `POST /api/translate`: formal Sarvam-Translate or Mayura modern-colloquial routing, guarded against documented language/length limitations.
-- `POST /api/speak`: Bulbul v4 Flash and a language-to-speaker map.
-- Frontend: mic capture, upload, original replay, heuristic level/clipping/silence analysis, transcript and translation editing, copy, browser history, family size mode, and turn-by-turn conversation route.
-- Reusable material: official Sarvam SDK client, language matrix, API routes, audio checks, language picker, local history/privacy views, and responsive visual system.
+The Saaras v4, Sarvam Translate/Mayura and Bulbul v4 Flash integrations use the official `sarvamai` SDK from the backend. API keys are not sent to the browser. Audio upload is limited to 12 MB and client-reported duration to 30 seconds; MIME and size are validated. Browser checks report RMS, clipping and silence, and browser capture requests standard suppression constraints. These checks do not establish recognition confidence or guarantee noise removal.
 
-## Gaps and risks found
+Family-specific screens and local preferences can be adapted into general conversation, traveller and language settings experiences. Local history is not synced, encrypted, or access controlled. MeaningGuard currently performs exact number and user-entered term checks only; it is not semantic verification. There is no server persistence, account system, automated audio enhancement, VAD/SNR, or live/realtime streaming.
 
-- At audit time, the product still presented as BhashaBridge AI rather than a family communication brand; the current shell is now branded FamilyBridge AI.
-- Voice flow transcribes and translates but does not automatically generate translated speech in the same one-step workflow.
-- “Conversation” is a sequential translator view; it is not a message thread with distinct family participants.
-- At audit time, there were no user-configurable family profiles, relationship labels, text-size preference, or recipient output preference. Local preferences were added in the transformation; they do not supply cross-device identity or security.
-- At audit time, there was no MeaningGuard or user-maintained important-term check. The current exact-text review aid is heuristic and does not verify semantic meaning.
-- `App.tsx` is a large stateful component; server routes are also colocated. Future extractions should follow feature changes instead of a blind rewrite.
-- No live Sarvam key was available during initial implementation, so SDK calls compiled but successful provider responses, speaker IDs, billing, and latency remain unverified.
-- No audio sample-rate validation or server-side duration decoding. Client duration is advisory; Sarvam REST enforces its endpoint limit.
-- Local history can contain sensitive text. It is device-local but not encrypted or account protected. There is no multi-user family workspace or access control.
-- Browser suppression behavior varies by browser/device; no enhanced-audio retry, transcription comparison, VAD, or SNR metric exists.
-- Empty benchmark fixture means no quality results. No accuracy claim is supportable.
+## Provider verification status
 
-## Checks observed
+Capability flags and model routing were previously aligned to Sarvam's official documentation and SDK. This implementation turn has not performed a live provider call. `SARVAM_API_KEY` is not configured in the local environment, so successful live recognition, translation, and speech generation remain unverified. See `docs/SARVAM_INTEGRATION.md` and `docs/LANGUAGE_SUPPORT.md` for product-level limitations.
 
-- `npm install`: succeeded, 0 reported vulnerabilities at that time.
-- `npm run build`: backend TypeScript and Vite production build passed.
-- Local API smoke check: `/api/health` responded with `sarvamConfigured: false`; `/api/languages` reported 23 entries and Odia `od-IN`.
-- Benchmark runner correctly reported that no rows were present.
-- No pre-existing automated tests existed.
+## Migration plan
+
+1. Establish BashaBridge branding and replace family-only navigation/copy with Translator, Conversation, Traveller Mode, Info Capture, History and Settings.
+2. Make English and an explicitly selected Indian language the default pair; support both directions and swap without changing pages. Preserve provider capability validation and make TTS optional where unsupported.
+3. Keep conversation history local and user controlled; expose clear review warnings and transcript editing.
+4. Add honest traveller-focused large controls and explicit local save-to-info cards, with deterministic extraction and visible uncertainty.
+5. Improve MeaningGuard number, entity and negation checks only with clear heuristic labels; do not claim semantic correctness.
+6. Maintain the empty-by-default evaluation system and add coverage without inventing metrics.
+
+## Security and technical debt
+
+The API currently has a single route module and the frontend `App.tsx` is large. The server uses process memory for upload data and does not intentionally retain audio. Local browser storage can expose conversation text to other users of the same browser profile. CORS defaults to localhost and should be configured for deployment. User-provided audio duration is advisory. There is no authentication, account authorization, or secure cross-device storage. No live Sarvam credentials are available for integration verification.

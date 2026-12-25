@@ -26,3 +26,15 @@ The REST language registry uses the codes in Sarvam’s supported-languages tabl
 The server gives actionable but non-sensitive errors for missing/invalid credentials and empty credits. Speech and translation API calls are rate-limited by this app to 30 total API requests per minute per process/IP. Sarvam account limits still apply.
 
 As checked on 2026-12-25, Sarvam’s public pay-as-you-go page lists speech-to-text at ₹0.49/minute (billed by second), translation at ₹2 per 1,000 characters, and Bulbul v4 Flash at ₹2 per 1,000 characters, before GST. Rates vary by plan and may change; check the [current pricing page](https://docs.sarvam.ai/api/getting-started/pricing) before estimating production costs. A retried ASR request would incur another call; automatic retries are not enabled.
+
+## Current official documentation check
+
+Capability flags and limits were checked against Sarvam's official documentation on 2026-12-25. Saaras v4 REST is capped at 30 seconds and supports the 23-language set. Sarvam-Translate covers English plus 22 Indian languages in formal mode with a 2,000-character input cap. Mayura covers English plus 10 Indian languages with a 1,000-character cap. Bulbul v4 Flash covers English plus 10 Indian languages with a 2,500-character cap. The registry is per product; a language marked supported for translation is not necessarily supported for synthesis.
+
+- [Sarvam supported languages](https://docs.sarvam.ai/api/getting-started/supported-languages)
+- [Saaras REST API](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api)
+- [Mayura](https://docs.sarvam.ai/api/api-guides-tutorials/models/mayura)
+- [Sarvam-Translate](https://docs.sarvam.ai/api/api-guides-tutorials/models/sarvam-translate)
+- [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul)
+
+These documentation checks do not substitute for a successful live API request; this checkout has no configured API key.
