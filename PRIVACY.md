@@ -9,6 +9,7 @@
 - Express uses Helmet, a configured CORS origin, per-route Zod validation, a 12 MB upload cap, MIME filtering and a 30 requests/minute/IP process-local rate limit.
 - The current upload duration check is client-provided plus Sarvam’s endpoint enforcement; the server does not independently decode duration. This should be strengthened before a public production deployment.
 - No user account, MongoDB history, deletion endpoint, or persistent audio store exists.
+- Languages Around You does not ask for location on page load. The user must click its location button before the browser asks permission. After approval, browser-provided coordinates are sent once to the configured reverse-geocoder (OpenStreetMap Nominatim by default) to return a state; they are not sent to Sarvam or stored by this app. Detection is not watched or repeated without another user action. Manual state, district and nearby-place fields work without location permission and are held only in page memory.
 
 ## User controls
 

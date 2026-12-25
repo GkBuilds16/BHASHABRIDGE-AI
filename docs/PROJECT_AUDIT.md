@@ -9,6 +9,7 @@ The repository is a React 19, TypeScript, Vite, Express 5 application. Commit `0
 ## Existing implementation
 
 - `web/`: React app with microphone recording/upload, editable transcript and translation, text input, playback, share/copy, browser-local conversation history, Smart Info Capture and category filtering, language selection and browser signal checks.
+- `web/`: the home page also contains Languages Around You, a state-level discovery card with manual region selection, optional one-shot reverse geocoding, verified phrase snippets, and existing-registry capability labels.
 - `server/`: Express routes for health, language capabilities, Saaras transcription, translation routing and Bulbul speech. Zod request validation, Helmet, CORS, rate limiting and in-memory upload buffering are present.
 - `server/src/languages.ts`: centralized capability registry. Sarvam Translate is marked for the supported 23 language codes; Mayura and Bulbul have narrower capability flags. Preserve these per-product distinctions.
 - `evaluation/`: reproducible reference-driven harness and 10 licensed clean read-speech seed cases. The references have not been independently reviewed; no quality score is claimed.
@@ -60,3 +61,7 @@ Audio quality tests, keyterm validation, mocked Saaras request tests, idempotenc
 ## Milestone 5 audit
 
 Smart Info Capture uses a client-side deterministic pattern matcher over each turn's current transcript and displayed translation. It preserves matched text and the exact source turn, plus machine transcript, edited transcript and translation context. Every suggestion remains `needs-review`; a user can edit category/value, confirm, or reject. Only confirmed suggestions enter the browser-local Saved Information collection. Saved items retain the original extracted value and category after subsequent edits. No information-extraction request or extra external service is used. Matching is English-oriented and may miss or misclassify translated text; it is not a verified entity extraction model. See [`SMART_INFO_CAPTURE.md`](SMART_INFO_CAPTURE.md).
+
+## Milestone 6 audit
+
+Languages Around You uses a conservative state-level subset of Census C-16 (2011), with no district ranking, percentages or current-population claims. It separately labels constitutional Eighth Schedule status and does not infer state official-language status. The phrase set contains only source-backed Hindi/Kannada examples from NITI Aayog's 2020 guide; missing categories, including emergency wording, remain empty. Model labels use `/api/languages`; complete voice support is checked for the regional-to-English direction. Location is optional and user-triggered, one request at a time; browser-provided coordinates go to the configured geocoder only, are not persisted, and are not sent to Sarvam. Nominatim policy, state-boundary gaps and data sources are documented in [`REGIONAL_LANGUAGE_DISCOVERY.md`](REGIONAL_LANGUAGE_DISCOVERY.md).

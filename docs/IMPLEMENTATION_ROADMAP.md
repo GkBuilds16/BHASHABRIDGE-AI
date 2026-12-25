@@ -36,7 +36,14 @@
 - Added an evidence review card, edit/category controls, confirm/reject actions and saved-item category filtering, editing, copying, source-turn navigation and deletion.
 - Persist confirmed items and rejected suggestion IDs in browser local storage. Patterns remain English-oriented and every proposed value requires user review.
 
-## Milestone 6 — Evaluation and release readiness
+## Milestone 6 — Smart Regional Language Discovery
+
+- Added Languages Around You to the home page with manual state/district/place fields and an optional one-shot region lookup.
+- Used documented state-level Census 2011 mother-tongue evidence, explicit boundary limitations, and no district or current-population claims.
+- Added conservative reviewed Hindi/Kannada phrase snippets, registry-derived capability labels, and actions into the existing translator.
+- Added privacy and accuracy tests plus the data-source document. Exact browser coordinates are not persisted or sent to Sarvam; see [`REGIONAL_LANGUAGE_DISCOVERY.md`](REGIONAL_LANGUAGE_DISCOVERY.md).
+
+## Milestone 7 — Evaluation and release readiness
 
 - Add manually verified, consented references and report WER/CER where applicable without claiming translation truth from an unvalidated metric.
 - Display empty-state when no data exists; measure latency and failure rates only from actual runs.

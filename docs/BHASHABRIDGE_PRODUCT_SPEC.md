@@ -18,6 +18,7 @@ A voice-first communication tool for conversations between English and supported
 ## Screens and supporting features
 
 - Home: direct entry to voice translation and the latest local conversation items.
+- Languages Around You: optional state-level language suggestions, manually selected or looked up once after an explicit geolocation action; labels are based on 2011 Census mother-tongue records and do not make district or individual-speaker claims. See [data sources and method](REGIONAL_LANGUAGE_DISCOVERY.md).
 - Translator: language pair, record/upload, transcript and translation, playback, correction, retry and save.
 - Conversation: alternating messages on this device, original and translated text, timestamps and replay.
 - Traveller Mode: the same core translator with large accessible controls and short practical communication prompts; no booking, maps or chatbot features.

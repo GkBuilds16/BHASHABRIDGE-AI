@@ -23,6 +23,16 @@ Info Capture suggestions use local English-oriented text patterns, not a verifie
 
 ## Honest demo notes
 
+## Languages Around You demo
+
+1. On Home, read the optional location disclosure. Skip it and choose a state manually to show that permission is not required.
+2. Choose Karnataka and note that Kannada is identified from historical Census 2011 mother-tongue data; the district field is user-entered and does not change the state-level recommendation.
+3. Open Greetings. Show the NITI Aayog sourced Kannada greeting, then use it in the existing translator. Playback is available only if the current registry lists Bulbul for Kannada.
+4. Pick Emergency to show that no phrase is displayed when reviewed source data is absent.
+5. If testing location lookup, use the button once and accept or deny the browser prompt. A single request sends browser-provided coordinates to OpenStreetMap Nominatim; they are not sent to Sarvam or stored by BashaBridge.
+
+Do not describe 2011 counts as current prevalence, scheduled-language status as state official-language status, or a state suggestion as universal. Full location, boundary and phrase-source limits are in [`REGIONAL_LANGUAGE_DISCOVERY.md`](REGIONAL_LANGUAGE_DISCOVERY.md).
+
 Do not claim a provider call succeeded unless this live flow succeeded with the configured key. Mocked provider responses are used in tests only. Signal checks report level, clipping and silence; they are not confidence scores or a guarantee of noise cancellation. MeaningGuard is heuristic and does not establish translation accuracy. The starter evaluation set contains licensed clean read speech only; references have not been independently reviewed and no benchmark score is available.
 
 ## Three-condition accuracy demo (no results claimed)

@@ -12,6 +12,7 @@ Built for Sarvam AI Year-End Hackathon 2026 · **Voice-first communication acros
 - Voice message flow: record/upload → Saaras v4 transcript → model-routed translation → Bulbul v4 Flash voice generation. Both text sides remain editable, and the original recording can be replayed during the current page session.
 - Two-way, turn-by-turn message history with original/translated text, timestamps, and reply direction.
 - Smart Info Capture suggests literal destinations, transport details, prices, dates/times, contacts, directions and instructions from conversation turns. Every suggestion needs user review and confirmation before it is saved in the browser-local collection.
+- Languages Around You gives optional state-level regional language suggestions from Census 2011, verified Hindi/Kannada phrase snippets, and registry-based voice/text capability labels. Manual region selection works without location permission; see [data sources and limits](docs/REGIONAL_LANGUAGE_DISCOVERY.md).
 - Saaras v4 code-mixed transcription with up to 50 validated user keyterms, language-selection safeguards, and editable original/recognized transcript versions.
 - Audio signal feedback for duration, silence-level signal, RMS level, peak and clipping. Browser noise suppression is optional and device dependent; uploaded audio is not denoised by BashaBridge.
 - MeaningGuard: number, currency, name/term, address, direction, instruction and negation review prompts with side-by-side evidence and an explicit user-check action. This is a heuristic, not a semantic score.

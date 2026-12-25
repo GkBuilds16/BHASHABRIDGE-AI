@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "scripts": { "dev": "vite --host 0.0.0.0", "build": "tsc -b && vite build", "test": "node --test src/translation-utils.test.mjs src/meaning-guard.test.mjs src/audio-quality.test.mjs src/conversation.test.mjs src/info-capture.test.mjs" },
+  "scripts": { "dev": "vite --host 0.0.0.0", "build": "tsc -b && vite build", "test": "node --test src/translation-utils.test.mjs src/meaning-guard.test.mjs src/audio-quality.test.mjs src/conversation.test.mjs src/info-capture.test.mjs src/regional-discovery.test.mjs" },
   "dependencies": { "@vitejs/plugin-react": "^5.0.4", "axios": "^1.12.2", "lucide-react": "^0.544.0", "react": "^19.1.1", "react-dom": "^19.1.1", "react-router-dom": "^7.9.3", "vite": "^7.1.7" },
   "devDependencies": { "@types/react": "^19.1.13", "@types/react-dom": "^19.1.9", "typescript": "^5.9.3" }
 }
