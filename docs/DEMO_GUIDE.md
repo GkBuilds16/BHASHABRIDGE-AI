@@ -23,6 +23,12 @@ Info Capture suggestions use local English-oriented text patterns, not a verifie
 
 ## Honest demo notes
 
+## Quality evaluation demo
+
+Use [`QUALITY_EVALUATION.md`](QUALITY_EVALUATION.md) for exact setup. `npm.cmd test` shows mocked/local verification only. A live response can be demonstrated only after the backend health route confirms a server-side key and the requested route actually succeeds. `npm run evaluate:live -- translate` exercises registered formal translation in both directions; `saaras`, `mayura`, `bulbul`, or `all` exercise the other routes. These are response-shape smoke checks, not quality scores. The full mode is rate-paced and may incur provider charges.
+
+If you run the local corpus with `evaluate:run`, label its ten clips as clean read speech and identify their source references as not independently verified. Do not describe them as noisy, spontaneous, code-mixed, accent-balanced, human-translation-reference or representative data. Report WER/CER only from actual hypotheses and do not call a machine translation a reference. Report semantic quality only from documented human reviews.
+
 ## Languages Around You demo
 
 1. On Home, read the optional location disclosure. Skip it and choose a state manually to show that permission is not required.

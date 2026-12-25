@@ -80,6 +80,17 @@ test("uses exact turn text for other useful information when no supported patter
   assert.equal(items[0].value, turn.transcript);
 });
 
+test("extracts translated-turn details with target-language evidence but leaves them unconfirmed", () => {
+  const { session, turn } = fixture("ಈ ಬಸ್ ಬೆಳಗ್ಗೆ ಐದು ಗಂಟೆಗೆ ಹೊರಡುತ್ತದೆ.", "The bus leaves at 5:00 AM from Vijayawada.");
+  turn.sourceLanguage = "kn-IN";
+  turn.targetLanguage = "en-IN";
+  const items = capture.extractInfoSuggestions(session, turn);
+  assert.ok(items.some(item => item.category === "Public transport" && item.evidenceLanguage === "en-IN"));
+  assert.ok(items.some(item => item.category === "Date or time" && item.value === "5:00 AM" && item.reviewStatus === "needs-review"));
+  assert.ok(items.every(item => item.reviewStatus === "needs-review"));
+  assert.equal(capture.emptyInfoCapture().saved.length, 0);
+});
+
 test("edits and deletes saved items and safely handles malformed browser storage", () => {
   const { session, turn } = fixture("Wait at Platform 2.");
   const suggestion = capture.extractInfoSuggestions(session, turn)[0];

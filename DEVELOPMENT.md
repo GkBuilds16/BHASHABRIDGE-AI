@@ -27,4 +27,4 @@ Local services: Vite at `http://localhost:5173`, Express at `http://localhost:30
 - `POST /api/translate` JSON: `text`, `sourceLanguage`, `targetLanguage`, `style`
 - `POST /api/speak` JSON: `text`, `languageCode`
 
-There is no MongoDB dependency in the MVP. No automated test suite has been added; use the build and manual smoke steps after configuring a key. Test real Sarvam calls only with authorized API access and short, non-sensitive sample text/audio.
+There is no MongoDB dependency in the MVP. Run `npm.cmd test` and `npm.cmd run build` for the offline suites. To smoke-test live Sarvam routes, keep `SARVAM_API_KEY` in the root `.env` for the backend only, start the server, and follow [`docs/QUALITY_EVALUATION.md`](docs/QUALITY_EVALUATION.md). Live checks are opt-in, can incur charges, and do not establish translation quality.

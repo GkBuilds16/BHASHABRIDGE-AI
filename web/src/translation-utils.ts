@@ -29,17 +29,36 @@ export function storeHistory<T>(storage: KeyValueStorage, key: string, entries: 
   storage.setItem(key, JSON.stringify(entries.slice(0, 100)));
 }
 
+function retryAfterMilliseconds(value: unknown, now = Date.now()) {
+  if (typeof value !== "string" && typeof value !== "number") return null;
+  const raw = String(value).trim();
+  let delay: number;
+  if (/^\d+(?:\.\d+)?$/u.test(raw)) delay = Number(raw) * 1000;
+  else { const date = Date.parse(raw); if (!Number.isFinite(date)) return null; delay = Math.max(0, date - now); }
+  return Number.isFinite(delay) && delay <= 120_000 ? delay : null;
+}
+
+export function retryDelayForRequest(error: unknown, now = Date.now()) {
+  const value = error as { response?: { status?: number; headers?: Record<string, unknown> & { get?: (name: string) => unknown } }; code?: string };
+  if (!value?.response) return ["ERR_NETWORK", "ECONNABORTED", "ETIMEDOUT", "ECONNRESET"].includes(value?.code ?? "") ? 700 : null;
+  const status = value.response.status ?? 0;
+  const headers = value.response.headers;
+  const retryAfter = headers?.get?.("retry-after") ?? headers?.["retry-after"] ?? headers?.["Retry-After"];
+  if (status === 429) return retryAfterMilliseconds(retryAfter, now);
+  if (![408, 425, 502, 503, 504].includes(status)) return null;
+  return retryAfterMilliseconds(retryAfter, now) ?? 700;
+}
+
 export function isTransientRequestError(error: unknown) {
-  const value = error as { response?: { status?: number }; code?: string };
-  if (!value?.response) return ["ERR_NETWORK", "ECONNABORTED", "ETIMEDOUT", "ECONNRESET"].includes(value?.code ?? "");
-  return [408, 425, 429, 502, 503, 504].includes(value.response.status ?? 0);
+  return retryDelayForRequest(error) !== null;
 }
 
 export async function retryTransientRequest<T>(operation: () => Promise<T>, wait: (ms: number) => Promise<void> = ms => new Promise(resolve => setTimeout(resolve, ms))) {
   try { return await operation(); }
   catch (error) {
-    if (!isTransientRequestError(error)) throw error;
-    await wait(700);
+    const delay = retryDelayForRequest(error);
+    if (delay === null) throw error;
+    await wait(delay);
     return operation();
   }
 }

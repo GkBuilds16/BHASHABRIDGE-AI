@@ -43,11 +43,13 @@
 - Added conservative reviewed Hindi/Kannada phrase snippets, registry-derived capability labels, and actions into the existing translator.
 - Added privacy and accuracy tests plus the data-source document. Exact browser coordinates are not persisted or sent to Sarvam; see [`REGIONAL_LANGUAGE_DISCOVERY.md`](REGIONAL_LANGUAGE_DISCOVERY.md).
 
-## Milestone 7 — Evaluation and release readiness
+## Milestone 7 — Real-world translation quality evaluation
 
-- Add manually verified, consented references and report WER/CER where applicable without claiming translation truth from an unvalidated metric.
-- Display empty-state when no data exists; measure latency and failure rates only from actual runs.
-- Review security, docs, responsive UX and production build. Live provider verification requires server-side `SARVAM_API_KEY`.
+- Added language/condition WER and CER reporting, separate transcription/translation/end-to-end latency and stage failure counts, and explicit human-review annotations. The report has no fabricated empty-data metrics.
+- Added an opt-in live smoke workflow for registry-listed Saaras samples, both formal translation directions, registered Mayura directions, and Bulbul output. Missing licensed/consented ASR samples remain pending.
+- Added a quality methodology and data-provenance report. The ten-case seed is clean read speech only; references are source-provided and not independently verified. There are no human-reviewed translation references or live provider results.
+- Found and fixed backend `.env` loading so root `.env` works from npm workspace scripts. `SARVAM_API_KEY` remains backend-only.
+- Automated tests and production build are required before commit. Live verification still requires an authorized server-side key; the smoke workflow tests response shape, not translation quality.
 
 ## Deferred / explicit constraints
 

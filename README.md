@@ -64,7 +64,9 @@ npm test
 npm run build
 ```
 
-`npm test` runs the mocked backend and frontend utility suites. Coverage includes bidirectional routes, SDK request validation, keyterm validation, retry idempotency, upload and signal checks, transcript versions, browser history, and MeaningGuard. It does not replace live Sarvam calls or browser microphone/e2e tests.
+`npm.cmd test` runs the mocked backend and frontend utility suites plus offline evaluation-metric tests. Coverage includes bidirectional routes, SDK request construction, keyterm validation, retry/idempotency helpers, upload and signal checks, conversation state, transcript versions, Info Capture confirmation, and MeaningGuard. It does not replace live Sarvam calls or browser microphone/e2e tests.
+
+See [Quality evaluation](docs/QUALITY_EVALUATION.md) for dataset provenance, metric definitions, human translation review and the opt-in live smoke workflow. `npm run evaluate:live -- all` calls the locally configured API and may incur Sarvam charges; it is not part of `npm test` and does not score translation quality.
 
 ## Deployment
 

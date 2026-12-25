@@ -8,9 +8,10 @@
     "dev:server": "npm --workspace server run dev",
     "dev:web": "npm --workspace web run dev",
     "build": "npm --workspace server run build && npm --workspace web run build",
-    "test": "npm --workspace server test && npm --workspace web test && node --test evaluation/evaluate.test.mjs",
+    "test": "npm --workspace server test && npm --workspace web test && node --test evaluation/evaluate.test.mjs evaluation/run-benchmark.test.mjs",
     "evaluate": "node evaluation/evaluate.mjs",
     "evaluate:run": "node evaluation/run-benchmark.mjs",
+    "evaluate:live": "node evaluation/live-smoke.mjs",
     "evaluate:seed": "node evaluation/seed-dataset.mjs",
     "start": "npm --workspace server run start"
   },

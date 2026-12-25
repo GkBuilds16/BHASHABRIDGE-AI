@@ -1,4 +1,6 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+import { fileURLToPath } from "node:url";
+dotenv.config({ path: fileURLToPath(new URL("../../.env", import.meta.url)) });
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -10,6 +12,7 @@ import { languages } from "./languages.js";
 import { isSupportedAudioMime, validateAudioUpload } from "./audio-validation.js";
 import { synthesizeSpeech, transcribeAudio, translateText } from "./sarvam-services.js";
 import { runIdempotent } from "./idempotency.js";
+import { publicErrorStatus, publicProviderMessage, publicRetryAfter } from "./public-errors.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3001);
@@ -46,7 +49,7 @@ app.post("/api/transcribe", apiReady, upload.single("audio"), async (req, res) =
     bytes.set(req.file.buffer);
     const file = new File([bytes], req.file.originalname || "recording.webm", { type: req.file.mimetype });
     res.json(await runIdempotent(req.get("idempotency-key"), () => transcribeAudio(client!, { file, languageCode, mode, keyterms: req.body.keyterms })));
-  } catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 400 ? 400 : 502).json({ error: status === 400 ? (error as Error).message : publicError(error) }); }
+  } catch (error) { const status = publicErrorStatus(error); const retryAfter = publicRetryAfter(error); if (status === 429 && retryAfter) res.setHeader("Retry-After", retryAfter); res.status(status).json({ error: status === 400 ? (error as Error).message : publicProviderMessage(error) }); }
 });
 
 const translationSchema = z.object({ text: z.string().trim().min(1).max(2000), sourceLanguage: z.string().min(2), targetLanguage: lang, style: z.enum(["natural", "formal"]).default("natural") });
@@ -57,7 +60,7 @@ app.post("/api/translate", apiReady, async (req, res) => {
   const source = sourceLanguage === "auto" ? "auto" : lang.safeParse(sourceLanguage).success ? sourceLanguage : null;
   if (!source) return res.status(400).json({ error: "Unsupported source language." });
   try { res.json(await runIdempotent(req.get("idempotency-key"), () => translateText(client!, { text, sourceLanguage: source, targetLanguage, style }))); }
-  catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 422 ? 422 : 502).json({ error: status === 422 ? (error as Error).message : publicError(error) }); }
+  catch (error) { const status = publicErrorStatus(error); const retryAfter = publicRetryAfter(error); if (status === 429 && retryAfter) res.setHeader("Retry-After", retryAfter); res.status(status).json({ error: status === 422 ? (error as Error).message : publicProviderMessage(error) }); }
 });
 
 const ttsSchema = z.object({ text: z.string().trim().min(1).max(2500), languageCode: lang });
@@ -65,17 +68,8 @@ app.post("/api/speak", apiReady, async (req, res) => {
   const parsed = ttsSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid speech request." });
   try { res.json(await runIdempotent(req.get("idempotency-key"), () => synthesizeSpeech(client!, parsed.data))); }
-  catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 422 ? 422 : 502).json({ error: status === 422 ? (error as Error).message : publicError(error) }); }
+  catch (error) { const status = publicErrorStatus(error); const retryAfter = publicRetryAfter(error); if (status === 429 && retryAfter) res.setHeader("Retry-After", retryAfter); res.status(status).json({ error: status === 422 ? (error as Error).message : publicProviderMessage(error) }); }
 });
-
-function publicError(error: unknown) {
-  const e = error as { status?: number; message?: string };
-  if (e?.status === 402) return "Sarvam account has no available credits. Check the account balance.";
-  if (e?.status === 403 || e?.status === 401) return "Sarvam rejected the server API key. Check SARVAM_API_KEY.";
-  if (e?.status === 429) return "Sarvam is rate limiting requests. Wait briefly and retry.";
-  if (e?.status === 408 || e?.status === 504) return "Sarvam took too long to respond. Your text and recording are still available to retry.";
-  return "Sarvam could not complete this request. Please retry in a moment.";
-}
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   if (error instanceof multer.MulterError) return res.status(error.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({ error: error.code === "LIMIT_FILE_SIZE" ? "Audio must be 12 MB or smaller." : "Upload one audio file at a time." });
   return res.status(400).json({ error: "Audio upload was not accepted. Use WAV, MP3, AAC, FLAC, OGG, M4A, or WebM." });

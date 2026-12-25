@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
-    "test": "npm run build && node --test dist/audio-validation.test.js dist/translation-routing.test.js dist/sarvam-services.test.js dist/keyterms.test.js dist/idempotency.test.js ../web/src/translation-utils.test.mjs ../web/src/meaning-guard.test.mjs ../web/src/audio-quality.test.mjs",
+    "test": "npm run build && node --test dist/audio-validation.test.js dist/translation-routing.test.js dist/sarvam-services.test.js dist/keyterms.test.js dist/idempotency.test.js dist/public-errors.test.js ../web/src/translation-utils.test.mjs ../web/src/meaning-guard.test.mjs ../web/src/audio-quality.test.mjs",
     "start": "node dist/index.js"
   },
   "dependencies": {
