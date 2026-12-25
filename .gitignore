@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+*.wav
+*.mp3
+*.m4a
+playwright-report/
+test-results/
+*.tsbuildinfo
+.agents/skills/
+skills-lock.json

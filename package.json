@@ -1,0 +1,15 @@
+{
+  "name": "bhashabridge-ai",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c blue,magenta \"npm:dev:server\" \"npm:dev:web\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:web": "npm --workspace web run dev",
+    "build": "npm --workspace server run build && npm --workspace web run build",
+    "start": "npm --workspace server run start"
+  },
+  "workspaces": ["server", "web"],
+  "devDependencies": { "concurrently": "^9.2.1", "typescript": "^5.9.3" }
+}
