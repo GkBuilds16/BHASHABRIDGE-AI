@@ -11,7 +11,7 @@
 
 | Route | SDK call | Model | Verified request behavior |
 |---|---|---|---|
-| `POST /api/transcribe` | `client.speechToText.transcribe` | `saaras:v4` | Multipart file, `transcribe`/`codemix`, optional detected language, up to 12 family/place keyterms. REST max 30 seconds. |
+| `POST /api/transcribe` | `client.speechToText.transcribe` | `saaras:v4` | Multipart file, `transcribe`/`codemix`, optional selected language, validated user keyterms (up to 50, 64 characters each), mode, and REST max 30 seconds. |
 | `POST /api/translate` | `client.text.translate` | `mayura:v1` or `sarvam-translate:v1` | Mayura modern-colloquial for supported English↔Indian pair, 1,000 chars; Sarvam-Translate formal, 2,000 chars. |
 | `POST /api/speak` | `client.textToSpeech.convert` | `bulbul:v4-flash` | WAV response, up to 2,500 chars; limited to documented 11-language TTS set. |
 
@@ -41,3 +41,26 @@ These documentation checks do not substitute for a successful live API request; 
 
 
 Sarvam's 2026-12-23 changelog added Bulbul v4 Flash dedicated voices for Odia and Malayalam. This integration uses sreejith_ml_customer with ml-IN and ipsita_or_customer with od-IN. Capability documentation and the roster were checked against the [Bulbul best practices](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/best-practices) and [2026-12-23 changelog](https://docs.sarvam.ai/changelog/2026/12/23).
+
+## Milestone 3: Saaras v4 request behavior
+
+The installed `sarvamai` 1.1.25 request declaration was inspected. REST transcription accepts `keyterms?: string[]`; the SDK serializes this as a JSON array in one multipart field. Saaras v4 supports up to 50 terms, each no longer than 64 characters. BashaBridge validates type, count, Unicode printable characters and length server-side, normalizes NFC, trims and deduplicates, and sends only the user-saved terms. These may contain personal names and are sent to Sarvam as part of the requested transcription; they are never logged by BashaBridge. The browser currently caps its list at 50.
+
+The voice flow selects `transcribe` for selected English and `codemix` for selected Indian languages or auto-detection, so English words in Indic speech remain in Latin script. It does one Saaras request, not a speculative second pass. An explicit source selection is retained even when Saaras reports another predominant language; auto mode uses a valid returned language code or asks the user to choose one. Saaras language-detection probability is shown only when returned for auto mode and is labeled separately from word accuracy. Empty transcripts stop before translation.
+
+Request retries reuse a generated idempotency key. The Express process coalesces requests with the same key for two minutes (up to 256 active/recent keys); this protects retries handled by the same process, not retries across process restarts or multiple server replicas. Provider API errors and request IDs are not logged with raw audio or transcripts.
+
+## Milestone 3: audio guidance and limitations
+
+Decoded clips are inspected client-side across all channels for RMS, peak amplitude, the proportion of samples below the quiet threshold and the proportion near full scale. The UI reports too short, no speech-level signal, quiet, clipped or ready. These are signal measurements, not a speech detector, SNR estimate, quality score or recognition confidence. The original uploaded file remains the payload. Browser microphone noise suppression is an optional capture constraint and may depend on browser/device support; no BashaBridge denoising is performed and no noise-removal improvement is claimed.
+
+The recording prompt recommends an uncovered nearby microphone and one speaker at a time. Very noisy, clipped or low-level recordings can still fail or lose words; users should review and re-record. Saaras v4 `codemix` is used for Indic or auto-detected speech and `transcribe` for selected English, with a single request per attempt.
+
+## Milestone 3: accuracy evaluation
+
+`evaluation/run-benchmark.mjs` consumes a JSONL manifest of local audio paths, durations, language pairs, conditions and source-provided reference transcripts (review before reporting). It calls the local API once per case, records end-to-end latency and actual transcript/translation outputs, and stores no audio in the output file. Failed calls are recorded as failures. `evaluation/evaluate.mjs` calculates WER, CER, listed critical-entity preservation (with Unicode decimal digits normalized), latency, failure rate and an optional human translation rating. Translation meaning remains a human-review measure; there is no automatic correctness score.
+
+The test run has no evaluation cases and no live API key. No WER, CER, noise comparison, translation score, or latency result is available. Google FLEURS is a candidate clean-speech source under CC BY 4.0 and includes several app languages, but does not supply this project's noisy/code-mixed conversation conditions. On 2026-12-25 the Hugging Face rows endpoint returned HTTP 422 for a one-row Telugu test split because it attempted a 334,166,401-byte scan above its 300 MB limit; we did not download or claim a seeded corpus. See `ACCURACY_EVALUATION.md` for the manifest and three-condition protocol.
+
+
+Official Saaras references checked for this milestone: [Saaras model and v4 keyterm/mode contract](https://docs.sarvam.ai/api/api-guides-tutorials/models/saaras), [speech-to-text overview](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/overview), and [speech-to-text best practices](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/best-practices).

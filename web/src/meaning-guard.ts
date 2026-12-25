@@ -1,4 +1,4 @@
-export type MeaningWarning = { kind: "number" | "currency" | "term" | "negation" | "direction" | "instruction" | "address"; level: "mismatch" | "review"; message: string; fragment?: string };
+export type MeaningWarning = { kind: "number" | "date-time" | "currency" | "term" | "negation" | "direction" | "instruction" | "address"; level: "mismatch" | "review"; message: string; fragment?: string; sourceEvidence?: string; translationEvidence?: string };
 
 const digitBlocks = [0x30, 0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xae6, 0xb66, 0xbe6, 0xc66, 0xce6, 0xd66, 0xe50, 0xed0, 0xf20, 0x1040, 0x17e0, 0x1810, 0xff10];
 function asciiDigit(char: string) {
@@ -9,6 +9,7 @@ function asciiDigit(char: string) {
 
 export function normalizeDigits(text: string) { return [...text].map(asciiDigit).join(""); }
 function numbers(text: string) { return normalizeDigits(text).match(/\d+(?:[.,:/-]\d+)*/g) ?? []; }
+function dateTimes(text: string) { return normalizeDigits(text).match(/\b\d{4}[-/.]\d{1,2}[-/.]\d{1,2}\b|\b\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}\b|\b\d{1,2}:\d{2}(?:\s?(?:am|pm))?\b|\b\d{1,2}\s?(?:am|pm)\b/gi) ?? []; }
 
 const negationPatterns: Record<string, RegExp> = {
   en: /\b(?:no|not|never|without|cannot|can't|don't|doesn't|didn't|isn't|won't|wasn't|aren't|shouldn't)\b/i,
@@ -73,6 +74,9 @@ export function checkMeaning(input: { sourceText: string; translatedText: string
   if (JSON.stringify([...sourceNumbers].sort()) !== JSON.stringify([...targetNumbers].sort())) {
     warnings.push({ kind: "number", level: "mismatch", message: `Numeric details differ. Source: ${sourceNumbers.join(", ") || "none"}; translation: ${targetNumbers.join(", ") || "none"}.`, fragment: sourceNumbers.join(", ") });
   }
+  const sourceDateTimes = dateTimes(input.sourceText);
+  const targetDateTimes = dateTimes(input.translatedText);
+  if (sourceDateTimes.length && JSON.stringify(sourceDateTimes.map(x => x.toLowerCase())) !== JSON.stringify(targetDateTimes.map(x => x.toLowerCase()))) warnings.push({ kind: "date-time", level: "mismatch", message: "A numeric date or time may have changed. Confirm it before acting.", fragment: sourceDateTimes.join(", ") });
   const sourceCurrency = [...input.sourceText.matchAll(currencySymbols)].map(match => match[0]).sort();
   const targetCurrency = [...input.translatedText.matchAll(currencySymbols)].map(match => match[0]).sort();
   if (sourceCurrency.length && JSON.stringify(sourceCurrency) !== JSON.stringify(targetCurrency)) {
@@ -96,5 +100,7 @@ export function checkMeaning(input: { sourceText: string; translatedText: string
   const targetAddress = addressPatterns[input.targetLanguage.slice(0, 2)]?.test(input.translatedText) ?? false;
   if (sourceAddress && !targetAddress) warnings.push({ kind: "address", level: "review", message: "Address wording appears in the source but not the translation. Verify the full address and numbers manually.", fragment: input.sourceText.match(addressPatterns[input.sourceLanguage.slice(0, 2)]!)?.[0] });
   if (instructionPatterns[input.sourceLanguage.slice(0, 2)]?.test(input.sourceText)) warnings.push({ kind: "instruction", level: "review", message: "This source looks like an instruction. Compare both versions before acting; this heuristic cannot verify its meaning.", fragment: input.sourceText.match(instructionPatterns[input.sourceLanguage.slice(0, 2)]!)?.[0] });
-  return warnings;
+  return warnings.map(warning => ({ ...warning, sourceEvidence: warning.sourceEvidence ?? input.sourceText.trim(), translationEvidence: warning.translationEvidence ?? input.translatedText.trim() }));
 }
+
+export function meaningWarningKey(warning: MeaningWarning) { return `${warning.kind}\u0000${warning.sourceEvidence ?? ""}\u0000${warning.translationEvidence ?? ""}`; }

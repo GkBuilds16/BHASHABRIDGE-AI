@@ -1,4 +1,4 @@
-﻿# BashaBridge AI: repository audit
+# BashaBridge AI: repository audit
 
 Audit date: 2026-12-25. Audited commit `06baf07` and its parent `9d49354`. The worktree was clean at the start of this audit.
 
@@ -11,7 +11,7 @@ The repository is a React 19, TypeScript, Vite, Express 5 application. Commit `0
 - `web/`: React app with microphone recording/upload, editable transcript and translation, text input, playback, share/copy, local history, language selection, browser signal checks and conversation components.
 - `server/`: Express routes for health, language capabilities, Saaras transcription, translation routing and Bulbul speech. Zod request validation, Helmet, CORS, rate limiting and in-memory upload buffering are present.
 - `server/src/languages.ts`: centralized capability registry. Sarvam Translate is marked for the supported 23 language codes; Mayura and Bulbul have narrower capability flags. Preserve these per-product distinctions.
-- `evaluation/`: reference-driven evaluation script and currently empty reference data. No quality score is claimed.
+- `evaluation/`: reproducible reference-driven harness and 10 licensed clean read-speech seed cases. The references have not been independently reviewed; no quality score is claimed.
 - Tests: Node test runner covers audio validation and model routing. No frontend or browser end-to-end test harness is configured.
 
 ## Reusable functionality and limits
@@ -31,7 +31,7 @@ Capability flags and model routing were previously aligned to Sarvam's official 
 3. Keep conversation history local and user controlled; expose clear review warnings and transcript editing.
 4. Add honest traveller-focused large controls and explicit local save-to-info cards, with deterministic extraction and visible uncertainty.
 5. Improve MeaningGuard number, entity and negation checks only with clear heuristic labels; do not claim semantic correctness.
-6. Maintain the empty-by-default evaluation system and add coverage without inventing metrics.
+6. Maintain the evaluation system and expand coverage with reviewed references without inventing metrics.
 
 ## Security and technical debt
 
@@ -46,3 +46,13 @@ The translator submits the transcript to /api/translate. The backend capability 
 Bulbul v4 Flash is requested only for registry-listed target languages. Explicit language personas are used for the supported target set, including the recently added dedicated Malayalam (sreejith_ml_customer) and Odia (ipsita_or_customer) v4 voices. Speech output can fail independently without discarding translation text. Duplicate playback requests for the current translated text reuse its cached audio.
 
 The browser makes at most one retry for network failures, timeouts, 408/425/429 and selected 5xx responses. It does not retry validation errors or cancelled requests. Provider request timeouts are 90 seconds. No API key or transcript is logged. Tests mock Saaras, Sarvam Translate and Bulbul. Live provider responses remain unverified because no local SARVAM_API_KEY is configured.
+
+## Milestone 3 audit
+
+The current audio analyzer decodes the clip in the browser and measures all-channel RMS, peak, near-full-scale clipping sample fraction, and low-amplitude sample fraction. It surfaces too-short, no-speech-level, quiet, clipped and ready messages. “No speech-level signal” is an amplitude heuristic, not VAD. Optional browser microphone noise suppression depends on device/browser support; no server-side or upload denoising runs. A matched-clip noise benchmark has not been run.
+
+Saaras requests now use validated user-added terms (maximum 50, 64 Unicode code points each), explicit source language or auto mode, `transcribe` for selected English, and `codemix` for Indian/auto speech. Translation checks and user editing remain in the existing flow. MeaningGuard renders the original and machine translation side by side for potential issues and lets the user mark individual details checked after review. It does not rewrite text or establish correctness.
+
+A process-local idempotency cache coalesces requests carrying the same client retry key for up to two minutes. It is bounded to 256 entries; it does not deduplicate across processes or restarts. Frontend submit locks remain in place.
+
+Audio quality tests, keyterm validation, mocked Saaras request tests, idempotency tests and existing route/MeaningGuard tests run under `npm test`. The seed has ten licensed read-speech clips across Telugu, Hindi, Tamil, Kannada, Malayalam, Gujarati, Punjabi, Odia, Nepali and English. Source-provided transcript references are not independently verified, and the seed has no noisy/code-mixed cases. A large FLEURS test parquet exceeded the dataset viewer scan cap; smaller validation clips were available for nine languages. There is no API key for live evaluation. These are open coverage tasks, not measured failures or performance results.

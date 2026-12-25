@@ -9,6 +9,7 @@ import { SarvamAIClient } from "sarvamai";
 import { languages } from "./languages.js";
 import { isSupportedAudioMime, validateAudioUpload } from "./audio-validation.js";
 import { synthesizeSpeech, transcribeAudio, translateText } from "./sarvam-services.js";
+import { runIdempotent } from "./idempotency.js";
 
 const app = express();
 const port = Number(process.env.PORT ?? 3001);
@@ -34,14 +35,18 @@ app.post("/api/transcribe", apiReady, upload.single("audio"), async (req, res) =
   const uploadProblem = validateAudioUpload({ mime: req.file.mimetype, size: req.file.size, durationSeconds: seconds });
   if (uploadProblem) return res.status(uploadProblem.includes("30 seconds") || uploadProblem.includes("12 MB") ? 413 : 400).json({ error: uploadProblem });
   try {
-    const mode = req.body.mode === "codemix" ? "codemix" : "transcribe";
-    const languageCode = req.body.languageCode && req.body.languageCode !== "auto" ? lang.parse(req.body.languageCode) : undefined;
+    const modeResult = z.enum(["transcribe", "codemix"]).safeParse(req.body.mode ?? "transcribe");
+    if (!modeResult.success) return res.status(400).json({ error: "Choose a supported Saaras transcription mode." });
+    const mode = modeResult.data;
+    const languageResult = req.body.languageCode && req.body.languageCode !== "auto" ? lang.safeParse(req.body.languageCode) : null;
+    if (languageResult && !languageResult.success) return res.status(400).json({ error: "Choose a supported source language or automatic detection." });
+    const languageCode = languageResult?.success ? languageResult.data : undefined;
     if (languageCode && !languages.find(language => language.code === languageCode)?.saaras) return res.status(422).json({ error: "Saaras v4 transcription is not listed for this source language." });
     const bytes = new Uint8Array(req.file.buffer.byteLength);
     bytes.set(req.file.buffer);
     const file = new File([bytes], req.file.originalname || "recording.webm", { type: req.file.mimetype });
-    res.json(await transcribeAudio(client!, { file, languageCode, mode }));
-  } catch (error) { res.status(502).json({ error: publicError(error) }); }
+    res.json(await runIdempotent(req.get("idempotency-key"), () => transcribeAudio(client!, { file, languageCode, mode, keyterms: req.body.keyterms })));
+  } catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 400 ? 400 : 502).json({ error: status === 400 ? (error as Error).message : publicError(error) }); }
 });
 
 const translationSchema = z.object({ text: z.string().trim().min(1).max(2000), sourceLanguage: z.string().min(2), targetLanguage: lang, style: z.enum(["natural", "formal"]).default("natural") });
@@ -51,7 +56,7 @@ app.post("/api/translate", apiReady, async (req, res) => {
   const { text, sourceLanguage, targetLanguage, style } = parsed.data;
   const source = sourceLanguage === "auto" ? "auto" : lang.safeParse(sourceLanguage).success ? sourceLanguage : null;
   if (!source) return res.status(400).json({ error: "Unsupported source language." });
-  try { res.json(await translateText(client!, { text, sourceLanguage: source, targetLanguage, style })); }
+  try { res.json(await runIdempotent(req.get("idempotency-key"), () => translateText(client!, { text, sourceLanguage: source, targetLanguage, style }))); }
   catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 422 ? 422 : 502).json({ error: status === 422 ? (error as Error).message : publicError(error) }); }
 });
 
@@ -59,7 +64,7 @@ const ttsSchema = z.object({ text: z.string().trim().min(1).max(2500), languageC
 app.post("/api/speak", apiReady, async (req, res) => {
   const parsed = ttsSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid speech request." });
-  try { res.json(await synthesizeSpeech(client!, parsed.data)); }
+  try { res.json(await runIdempotent(req.get("idempotency-key"), () => synthesizeSpeech(client!, parsed.data))); }
   catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 422 ? 422 : 502).json({ error: status === 422 ? (error as Error).message : publicError(error) }); }
 });
 

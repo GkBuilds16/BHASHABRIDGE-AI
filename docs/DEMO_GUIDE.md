@@ -1,4 +1,4 @@
-﻿# Demo guide
+# Demo guide
 
 ## Prerequisites
 
@@ -19,4 +19,10 @@ Start the app using [Local setup](LOCAL_SETUP.md). Confirm `/api/health` reports
 
 ## Honest demo notes
 
-Do not claim a provider call succeeded unless this live flow succeeded with the configured key. Mocked provider responses are used in tests only. Signal checks report level, clipping and silence; they are not confidence scores or a guarantee of noise cancellation. MeaningGuard is heuristic and does not establish translation accuracy. The evaluation dataset is currently empty, so no benchmark score is available.
+Do not claim a provider call succeeded unless this live flow succeeded with the configured key. Mocked provider responses are used in tests only. Signal checks report level, clipping and silence; they are not confidence scores or a guarantee of noise cancellation. MeaningGuard is heuristic and does not establish translation accuracy. The starter evaluation set contains licensed clean read speech only; references have not been independently reviewed and no benchmark score is available.
+
+## Three-condition accuracy demo (no results claimed)
+
+For a reproducible demo, prepare a local `evaluation/cases.jsonl` with consented or properly attributed audio and human-verified references. Pair clean, moderately noisy and natural code-mixed cases by speaker and intended sentence; note the actual noise source/setup, language and license/consent. Do not create noisy/code-mixed reference rows by guessing. Include Telugu, Hindi, Tamil, Kannada and Malayalam, then broaden to other Saaras-supported languages. Review names, numbers, currency, dates, times, addresses, negations, directions and instructions.
+
+Start the local backend with its server-side key and run `npm run evaluate:run -- evaluation/cases.jsonl evaluation/results/demo.jsonl`; inspect each transcript and machine translation. Run `npm run evaluate -- evaluation/results/demo.jsonl` for WER, CER, listed entities, latency and failure rate. Have a fluent reviewer rate translation meaning and add notes; the script cannot score meaning automatically. The checked-in ten-case seed is clean/read speech only; it has no noisy or code-mixed comparisons. No results are available because no SARVAM_API_KEY is configured.

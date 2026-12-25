@@ -1,12 +1,12 @@
 import type { SarvamAIClient } from "sarvamai";
 import { languages } from "./languages.js";
 import { resolveTranslationRoute, type TranslationStyle } from "./translation-routing.js";
+import { validateKeyterms } from "./keyterms.js";
 
 type SpeechRequest = Parameters<SarvamAIClient["speechToText"]["transcribe"]>[0];
 type TranslationRequest = Parameters<SarvamAIClient["text"]["translate"]>[0];
 type TtsRequest = Parameters<SarvamAIClient["textToSpeech"]["convert"]>[0];
 
-const keyterms = ["Amma", "Appa", "Ammamma", "Tata", "Ajji", "Dadi", "Nani", "Chennai", "Hyderabad", "Bengaluru", "Kolkata", "Mumbai"];
 const speakers: Record<string, string> = {
   "en-IN": "simran_en_customer", "hi-IN": "aparna_hi_customer", "bn-IN": "roopa_bn_conversational",
   "gu-IN": "bhavik_gu_conversation", "kn-IN": "chaitra_kn_conversation", "mr-IN": "ishita_mr_conversational",
@@ -14,13 +14,15 @@ const speakers: Record<string, string> = {
   "ml-IN": "sreejith_ml_customer", "od-IN": "ipsita_or_customer"
 };
 
-export async function transcribeAudio(client: SarvamAIClient, input: { file: File; languageCode?: string; mode?: "transcribe" | "codemix" }) {
+export async function transcribeAudio(client: SarvamAIClient, input: { file: File; languageCode?: string; mode?: "transcribe" | "codemix"; keyterms?: unknown }) {
+  const validated = validateKeyterms(input.keyterms);
+  if ("error" in validated) throw Object.assign(new Error(validated.error), { statusCode: 400 });
   const response = await client.speechToText.transcribe({
     file: input.file,
     model: "saaras:v4",
     mode: input.mode ?? "transcribe",
     ...(input.languageCode ? { language_code: input.languageCode as SpeechRequest["language_code"] } : {}),
-    keyterms
+    ...(validated.keyterms.length ? { keyterms: validated.keyterms } : {})
   });
   return { transcript: response.transcript, languageCode: response.language_code ?? null, languageProbability: response.language_probability ?? null, requestId: response.request_id, model: "saaras:v4" };
 }

@@ -1,4 +1,4 @@
-﻿# Implementation roadmap
+# Implementation roadmap
 
 ## Milestone 1 — Product transformation (active)
 
@@ -18,11 +18,12 @@
 
 ## Milestone 3 — Noise resilience and MeaningGuard
 
-- Keep existing explicit capture and audio upload validation.
-- Add silence/low-level/clipping feedback and retry paths where audio can be inspected.
-- Normalize numbers across Unicode decimal scripts and flag meaningful mismatches.
-- Add bounded, clearly labeled entity/negation heuristics and tests; do not fabricate confidence.
-
+- Added Saaras v4 keyterm prompting from user-provided important terms, with the documented limits of 50 terms and 64 characters per term.
+- Added explicit `transcribe` versus `codemix` routing, empty-transcript handling, and clear selected/detected-language feedback.
+- Added measured duration and amplitude checks for silence, quiet input, clipping, and invalid audio. These checks do not claim speech recognition, SNR, or denoising.
+- Added side-by-side source/translation evidence for MeaningGuard warnings and a user review confirmation.
+- Added retry idempotency and a reproducible evaluation harness. The starter set contains licensed clean read speech; no noisy or code-mixed results are claimed.
+- Verified with the repository test suite and production build. No live Sarvam benchmark was run because an API key was not available.
 ## Milestone 4 — Conversation and Traveller Mode
 
 - Generalize two-person local conversation labels.
@@ -43,3 +44,11 @@
 ## Deferred / explicit constraints
 
 No account system, sync, realtime streaming, server-side audio enhancement, or automatic semantic correction is in scope until a concrete requirement and safe implementation are established. Do not push without explicit authorization.
+
+### Milestone 3 — Noise resilience and translation accuracy
+
+- Add client-side signal observations and clear retry/re-record guidance without claiming denoising or speech recognition confidence.
+- Send bounded, validated saved keyterms to Saaras v4; keep selected language stable and use a single correct output mode per request.
+- Preserve machine transcript and editable correction; expose MeaningGuard evidence side by side and user review state.
+- Keep request retry keys idempotent within one API process.
+- Provide a repeatable local corpus runner and honest WER/CER/entity/latency/failure calculations. A ten-clip licensed read-speech seed is checked in with attribution; noisy/code-mixed cases and independent transcript review remain open. Live measurements need a configured API key.

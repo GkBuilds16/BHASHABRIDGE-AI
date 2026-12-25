@@ -12,3 +12,6 @@ test-results/
 *.tsbuildinfo
 .agents/skills/
 skills-lock.json
+evaluation/results/
+!evaluation/data/
+!evaluation/data/*.wav

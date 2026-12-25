@@ -11,9 +11,11 @@ Built for Sarvam AI Year-End Hackathon 2026 · **Voice-first communication acros
 - On-device language and accessibility preferences: two speaker labels, the preferred language pair, speech output and reading size. These settings are local to this browser and do not create an account.
 - Voice message flow: record/upload → Saaras v4 transcript → model-routed translation → Bulbul v4 Flash voice generation. Both text sides remain editable, and the original recording can be replayed during the current page session.
 - Two-way, turn-by-turn message history with original/translated text, timestamps, and reply direction.
-- MeaningGuard: user-added names/terms and exact-number checks that prompt review. This is a text heuristic, not a semantic score.
+- Saaras v4 code-mixed transcription with up to 50 validated user keyterms, language-selection safeguards, and editable original/recognized transcript versions.
+- Audio signal feedback for duration, silence-level signal, RMS level, peak and clipping. Browser noise suppression is optional and device dependent; uploaded audio is not denoised by BashaBridge.
+- MeaningGuard: number, currency, name/term, address, direction, instruction and negation review prompts with side-by-side evidence and an explicit user-check action. This is a heuristic, not a semantic score.
 - Platform share sheet with clipboard fallback, browser-local message history, and plain-language privacy information.
-- Noise-aware microphone constraints and signal checks for level, clipping and silence. No fake confidence and no guarantee that filtering improves speech recognition.
+- No promise of perfect recognition in traffic, restaurants or heavy background speech.
 
 ## Screenshots
 
@@ -60,7 +62,7 @@ npm test
 npm run build
 ```
 
-The Node test suite covers bidirectional service routing, unsupported language pairs, Sarvam request and response handling, upload validation, browser audio limits, transcript version preservation, retry behavior, history migration, and MeaningGuard heuristics. It does not replace live Sarvam integration tests, browser microphone tests, account access-control tests, or a full e2e suite.
+`npm test` runs the mocked backend and frontend utility suites. Coverage includes bidirectional routes, SDK request validation, keyterm validation, retry idempotency, upload and signal checks, transcript versions, browser history, and MeaningGuard. It does not replace live Sarvam calls or browser microphone/e2e tests.
 
 ## Deployment
 
@@ -68,7 +70,7 @@ Deployment has not been configured or verified. Intended split: serve the Vite b
 
 ## Evaluation and privacy
 
-MeaningGuard checks selected numbers, currency, address, direction, instruction, negation, and user-saved term patterns. It prompts for review and does not prove semantic equivalence. The reference dataset is empty and no quality or latency result is claimed. Add consented, manually verified examples to `evaluation/references.jsonl`, then run `node evaluation/evaluate.mjs`. Audio is buffered in memory for a request and not intentionally saved by this app. Text history is browser-local and can be cleared in History. Sarvam provider processing terms apply to audio sent for transcription.
+MeaningGuard checks selected numbers, dates/times, currency, address, direction, instruction, negation, and user-saved term patterns. It prompts for review and does not prove semantic equivalence. No benchmark results are claimed. `evaluation/cases.jsonl` contains ten attributed clean read-speech cases; it has no noisy or code-mixed cases, and source transcripts have not been independently verified by BashaBridge. Run `npm run evaluate:run` against a configured local API, then manually review its transcript/translation output before running `npm run evaluate`. Audio is buffered in memory for a request and not intentionally saved by this app. Text history is browser-local and can be cleared in History. Sarvam provider processing terms apply to audio sent for transcription.
 
 ## Project documentation
 

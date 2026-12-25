@@ -16,11 +16,27 @@ function mockClient(overrides: Record<string, unknown> = {}) {
 
 test("builds Saaras v4 transcription requests and returns source text", async () => {
   const { client, calls } = mockClient();
-  const result = await transcribeAudio(client, { file: new File(["audio"], "clip.webm", { type: "audio/webm" }), languageCode: "te-IN", mode: "codemix" });
+  const result = await transcribeAudio(client, { file: new File(["audio"], "clip.webm", { type: "audio/webm" }), languageCode: "te-IN", mode: "codemix", keyterms: ["Ravi", "New Delhi"] });
   assert.equal(result.model, "saaras:v4");
   assert.equal(result.languageCode, "te-IN");
   assert.equal(calls[0].name, "transcribe");
   assert.equal((calls[0].input as { model: string }).model, "saaras:v4");
+  assert.deepEqual((calls[0].input as { keyterms: string[] }).keyterms, ["Ravi", "New Delhi"]);
+});
+
+test("rejects malformed, unsafe or oversized Saaras keyterm prompts", async () => {
+  const { client, calls } = mockClient();
+  const file = new File(["audio"], "clip.webm", { type: "audio/webm" });
+  await assert.rejects(() => transcribeAudio(client, { file, keyterms: ["\u0000bad"] }), /printable characters/);
+  await assert.rejects(() => transcribeAudio(client, { file, keyterms: Array.from({ length: 51 }, (_, index) => `term-${index}`) }), /at most 50/);
+  assert.equal(calls.length, 0);
+});
+
+test("returns Saaras v4 code-mixed wording without rewriting the transcript", async () => {
+  const { client, calls } = mockClient({ speechToText: { transcribe: async (input: unknown) => { calls.push({ name: "transcribe", input }); return { transcript: "రేపు meeting ఉంది at 5", language_code: "te-IN" }; } } });
+  const result = await transcribeAudio(client, { file: new File(["audio"], "clip.webm", { type: "audio/webm" }), languageCode: "te-IN", mode: "codemix" });
+  assert.equal(result.transcript, "రేపు meeting ఉంది at 5");
+  assert.equal((calls[0].input as { mode: string }).mode, "codemix");
 });
 
 test("routes both Indian-to-English and English-to-Indian through Sarvam Translate", async () => {
