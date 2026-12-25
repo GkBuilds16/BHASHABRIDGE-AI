@@ -28,6 +28,6 @@ The backend registry is exposed by `/api/languages` and is used by the capabilit
 | Telugu | తెలుగు | `te-IN` | ✓ | ✓ | ✓ | ✓ |
 | Urdu | اردو | `ur-IN` | ✓ | ✓ | — | — |
 
-Mayura is only routed here for verified English↔Indian pairs (including source auto-detection to English), not Indian↔Indian pairs. Formal style routes to Sarvam-Translate. Bulbul uses one explicit persona for most listed languages; for Malayalam and Odia the code uses an existing v4 persona with the requested target language code, as described in the official v4 skill. Verify a generated voice for each actual deployment before advertising it.
+Mayura is only routed here for verified English↔Indian pairs (including source auto-detection to English), not Indian↔Indian pairs. Formal style routes to Sarvam-Translate. Bulbul uses one explicit persona for most listed languages; for Malayalam and Odia the code uses dedicated v4 personas (sreejith_ml_customer and ipsita_or_customer). Sarvam added these dedicated voices in its 2026-12-23 changelog; audition generated speech before advertising voice quality.
 
 Odia is `od-IN` on Saaras REST, translation and TTS. The distinct realtime Saaras code is `or-IN`; that transport is not in this build.

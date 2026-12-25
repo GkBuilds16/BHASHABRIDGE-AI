@@ -8,19 +8,16 @@ import { z } from "zod";
 import { SarvamAIClient } from "sarvamai";
 import { languages } from "./languages.js";
 import { isSupportedAudioMime, validateAudioUpload } from "./audio-validation.js";
-import { resolveTranslationRoute } from "./translation-routing.js";
+import { synthesizeSpeech, transcribeAudio, translateText } from "./sarvam-services.js";
 
 const app = express();
-type SpeechRequest = Parameters<SarvamAIClient["speechToText"]["transcribe"]>[0];
-type TranslationRequest = Parameters<SarvamAIClient["text"]["translate"]>[0];
-type TtsRequest = Parameters<SarvamAIClient["textToSpeech"]["convert"]>[0];
 const port = Number(process.env.PORT ?? 3001);
-const client = process.env.SARVAM_API_KEY ? new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY }) : null;
+const client = process.env.SARVAM_API_KEY ? new SarvamAIClient({ apiSubscriptionKey: process.env.SARVAM_API_KEY, timeoutInSeconds: 90 }) : null;
 app.disable("x-powered-by");
 app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json({ limit: "64kb" }));
-app.use("/api", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false }));
+app.use("/api", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false, handler: (_req, res) => res.status(429).json({ error: "Too many requests. Wait briefly, then retry." }) }));
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => { if (isSupportedAudioMime(file.mimetype)) cb(null, true); else cb(new Error("Unsupported audio format")); } });
 const apiReady = (_req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (!client) return res.status(503).json({ error: "Sarvam is not configured. Add SARVAM_API_KEY to the server environment." });
@@ -37,15 +34,13 @@ app.post("/api/transcribe", apiReady, upload.single("audio"), async (req, res) =
   const uploadProblem = validateAudioUpload({ mime: req.file.mimetype, size: req.file.size, durationSeconds: seconds });
   if (uploadProblem) return res.status(uploadProblem.includes("30 seconds") || uploadProblem.includes("12 MB") ? 413 : 400).json({ error: uploadProblem });
   try {
-    const model = "saaras:v4";
     const mode = req.body.mode === "codemix" ? "codemix" : "transcribe";
-    const languageCode = req.body.languageCode && req.body.languageCode !== "auto" ? lang.parse(req.body.languageCode) as SpeechRequest["language_code"] : undefined;
-    const keyterms = ["Amma", "Appa", "Ammamma", "Tata", "Ajji", "Dadi", "Nani", "Chennai", "Hyderabad", "Bengaluru", "Kolkata", "Mumbai"];
+    const languageCode = req.body.languageCode && req.body.languageCode !== "auto" ? lang.parse(req.body.languageCode) : undefined;
+    if (languageCode && !languages.find(language => language.code === languageCode)?.saaras) return res.status(422).json({ error: "Saaras v4 transcription is not listed for this source language." });
     const bytes = new Uint8Array(req.file.buffer.byteLength);
     bytes.set(req.file.buffer);
     const file = new File([bytes], req.file.originalname || "recording.webm", { type: req.file.mimetype });
-    const response = await client!.speechToText.transcribe({ file, model, mode, ...(languageCode ? { language_code: languageCode } : {}), keyterms });
-    res.json({ transcript: response.transcript, languageCode: response.language_code ?? null, languageProbability: response.language_probability ?? null, requestId: response.request_id, model });
+    res.json(await transcribeAudio(client!, { file, languageCode, mode }));
   } catch (error) { res.status(502).json({ error: publicError(error) }); }
 });
 
@@ -56,32 +51,24 @@ app.post("/api/translate", apiReady, async (req, res) => {
   const { text, sourceLanguage, targetLanguage, style } = parsed.data;
   const source = sourceLanguage === "auto" ? "auto" : lang.safeParse(sourceLanguage).success ? sourceLanguage : null;
   if (!source) return res.status(400).json({ error: "Unsupported source language." });
-  if (source === targetLanguage || (source !== "en-IN" && targetLanguage !== "en-IN")) return res.status(422).json({ error: "Choose English and one supported Indian language, then swap direction to reply." });
-  const decision = resolveTranslationRoute(source, targetLanguage, style, text.length);
-  if ("error" in decision) return res.status(422).json({ error: decision.error });
-  const { model, mode, style: actualStyle } = decision.route;
-  try {
-    const response = await client!.text.translate({ input: text, source_language_code: source as TranslationRequest["source_language_code"], target_language_code: targetLanguage as TranslationRequest["target_language_code"], model, mode });
-    res.json({ translatedText: response.translated_text, model, style: actualStyle });
-  } catch (error) { res.status(502).json({ error: publicError(error) }); }
+  try { res.json(await translateText(client!, { text, sourceLanguage: source, targetLanguage, style })); }
+  catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 422 ? 422 : 502).json({ error: status === 422 ? (error as Error).message : publicError(error) }); }
 });
 
 const ttsSchema = z.object({ text: z.string().trim().min(1).max(2500), languageCode: lang });
 app.post("/api/speak", apiReady, async (req, res) => {
   const parsed = ttsSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid speech request." });
-  if (!languages.find(x => x.code === parsed.data.languageCode)?.bulbul) return res.status(422).json({ error: "Bulbul v4 Flash voice output is not listed for this language." });
-  try {
-    const speaker: Record<string, NonNullable<TtsRequest["speaker"]>> = { "en-IN": "simran_en_customer", "hi-IN": "aparna_hi_customer", "bn-IN": "roopa_bn_conversational", "gu-IN": "bhavik_gu_conversation", "kn-IN": "chaitra_kn_conversation", "mr-IN": "ishita_mr_conversational", "pa-IN": "anand_pa_conversation", "ta-IN": "gokul_ta_narration", "te-IN": "kavitha_te_conversation" };
-    const response = await client!.textToSpeech.convert({ text: parsed.data.text, language_code: parsed.data.languageCode as TtsRequest["language_code"], model: "bulbul:v4-flash", speaker: speaker[parsed.data.languageCode] ?? "simran_en_customer", output_audio_codec: "wav" });
-    res.json({ audio: response.audios[0], mimeType: "audio/wav", model: "bulbul:v4-flash" });
-  } catch (error) { res.status(502).json({ error: publicError(error) }); }
+  try { res.json(await synthesizeSpeech(client!, parsed.data)); }
+  catch (error) { const status = Number((error as { statusCode?: number }).statusCode); res.status(status === 422 ? 422 : 502).json({ error: status === 422 ? (error as Error).message : publicError(error) }); }
 });
 
 function publicError(error: unknown) {
   const e = error as { status?: number; message?: string };
   if (e?.status === 402) return "Sarvam account has no available credits. Check the account balance.";
   if (e?.status === 403 || e?.status === 401) return "Sarvam rejected the server API key. Check SARVAM_API_KEY.";
+  if (e?.status === 429) return "Sarvam is rate limiting requests. Wait briefly and retry.";
+  if (e?.status === 408 || e?.status === 504) return "Sarvam took too long to respond. Your text and recording are still available to retry.";
   return "Sarvam could not complete this request. Please retry in a moment.";
 }
 app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

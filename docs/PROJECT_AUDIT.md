@@ -36,3 +36,13 @@ Capability flags and model routing were previously aligned to Sarvam's official 
 ## Security and technical debt
 
 The API currently has a single route module and the frontend `App.tsx` is large. The server uses process memory for upload data and does not intentionally retain audio. Local browser storage can expose conversation text to other users of the same browser profile. CORS defaults to localhost and should be configured for deployment. User-provided audio duration is advisory. There is no authentication, account authorization, or secure cross-device storage. No live Sarvam credentials are available for integration verification.
+
+## Milestone 2: pipeline audit and implementation
+
+The frontend records with MediaRecorder or accepts a local audio file. It inspects audio metadata, rejects unsupported types, empty or very short clips, files over 12 MB, and clips over Saaras REST's 30-second limit before submission. The backend repeats MIME, size and client-reported-duration checks, buffers one upload in memory, then calls Saaras v4. Duration is still client supplied; the backend does not decode media to prove its duration. Signal checks are RMS, clipping and silence measurements, not noise removal or recognition confidence.
+
+The translator submits the transcript to /api/translate. The backend capability registry verifies that exactly one side is English and both language stages are supported. Formal mode uses sarvam-translate:v1 (23 languages); natural mode uses mayura:v1 only for its documented English pairs and length limit. The UI preserves the ASR transcript separately from corrected text, keeps stale translations visibly marked until retried, and stores both transcript versions with local history. MeaningGuard compares normalized digit sequences and applies explicit pattern checks for currency, addresses, names the user adds, negation, directions, and imperative wording. Its output is a review aid and never rewrites text.
+
+Bulbul v4 Flash is requested only for registry-listed target languages. Explicit language personas are used for the supported target set, including the recently added dedicated Malayalam (sreejith_ml_customer) and Odia (ipsita_or_customer) v4 voices. Speech output can fail independently without discarding translation text. Duplicate playback requests for the current translated text reuse its cached audio.
+
+The browser makes at most one retry for network failures, timeouts, 408/425/429 and selected 5xx responses. It does not retry validation errors or cancelled requests. Provider request timeouts are 90 seconds. No API key or transcript is logged. Tests mock Saaras, Sarvam Translate and Bulbul. Live provider responses remain unverified because no local SARVAM_API_KEY is configured.

@@ -1,14 +1,22 @@
 ﻿# Demo guide
 
-## Demonstration flow
+## Prerequisites
 
-1. Start the API and web app using `docs/LOCAL_SETUP.md`. Confirm `/api/health` reports `sarvamConfigured: true` before promising live translation.
-2. Open the voice translator and confirm an English ↔ Indian language pair. Select the mic language, tap record, speak a short sentence, then stop.
-3. Review the transcript and correct names or numbers. Run translation and compare the original and translated text.
-4. Play translated speech when Bulbul is listed for the target language. Otherwise use the text result and explain that speech output is not available for that language.
-5. Swap the language direction in place and let the other speaker reply.
-6. Open Traveller Mode to show its larger, simpler controls. Open Conversation and History to show local-device records; clear history to demonstrate user deletion.
+Start the app using [Local setup](LOCAL_SETUP.md). Confirm `/api/health` reports `sarvamConfigured: true` before presenting any live provider result. If no key is configured, show the UI and automated mocked tests only; the browser app does not provide fake translations.
+
+## Bidirectional live demo
+
+1. Open BashaBridge and select Telugu -> English.
+2. Tap the microphone, speak a short Telugu sentence, and tap stop. The recording duration and playback controls remain visible.
+3. Show the Saaras transcript and compare it with the recording. Edit the transcript if needed; the machine transcript remains visible as an unchanged reference.
+4. Run or retry translation. Show the English text and the MeaningGuard review, including any flagged numbers, currency, name, address, direction, negation, or instruction detail.
+5. Play the English voice output when Bulbul is listed for English.
+6. Swap the pair in place to English -> Telugu.
+7. Record a short English sentence and show the recognized English text.
+8. Show the Telugu translation and play it when supported by Bulbul.
+9. Correct a transcript and run translation again. Point out the stale-result label until the new translation completes.
+10. Open Conversation or History to show saved local items and their original/translated text; clear history to demonstrate deletion.
 
 ## Honest demo notes
 
-No success should be claimed for live model calls without a configured key and a successful request. Signal checks are level, silence and clipping measurements, not word-accuracy confidence. Saved history is browser-local and not account-synced. The evaluation reference dataset is currently empty, so no quality score is available.
+Do not claim a provider call succeeded unless this live flow succeeded with the configured key. Mocked provider responses are used in tests only. Signal checks report level, clipping and silence; they are not confidence scores or a guarantee of noise cancellation. MeaningGuard is heuristic and does not establish translation accuracy. The evaluation dataset is currently empty, so no benchmark score is available.

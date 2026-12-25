@@ -7,7 +7,7 @@ export function validateAudioUpload(input: { mime: string; size: number; duratio
   if (!isSupportedAudioMime(input.mime)) return "Use a supported audio format such as WAV, MP3, AAC, FLAC, OGG, M4A, or WebM.";
   if (input.size <= 0) return "The audio file is empty. Record again or choose another file.";
   if (input.size > MAX_AUDIO_BYTES) return "Audio must be 12 MB or smaller.";
-  if (!Number.isFinite(input.durationSeconds) || input.durationSeconds <= 0) return "Audio duration could not be read. Choose another recording.";
+  if (!Number.isFinite(input.durationSeconds) || input.durationSeconds < 0.5) return "Audio is too short or its duration could not be read. Choose another recording.";
   if (input.durationSeconds > MAX_REST_DURATION_SECONDS) return "Saaras REST accepts clips up to 30 seconds. Shorten this recording and retry.";
   return null;
 }

@@ -38,3 +38,6 @@ Capability flags and limits were checked against Sarvam's official documentation
 - [Bulbul](https://docs.sarvam.ai/api/api-guides-tutorials/models/bulbul)
 
 These documentation checks do not substitute for a successful live API request; this checkout has no configured API key.
+
+
+Sarvam's 2026-12-23 changelog added Bulbul v4 Flash dedicated voices for Odia and Malayalam. This integration uses sreejith_ml_customer with ml-IN and ipsita_or_customer with od-IN. Capability documentation and the roster were checked against the [Bulbul best practices](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/best-practices) and [2026-12-23 changelog](https://docs.sarvam.ai/changelog/2026/12/23).

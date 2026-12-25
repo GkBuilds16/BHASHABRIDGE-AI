@@ -60,7 +60,7 @@ npm test
 npm run build
 ```
 
-The focused Node test suite covers language/model routing, model length limits, upload MIME, empty files, duration and size. It does not replace live Sarvam integration tests, browser microphone tests, account access-control tests, or a full e2e suite.
+The Node test suite covers bidirectional service routing, unsupported language pairs, Sarvam request and response handling, upload validation, browser audio limits, transcript version preservation, retry behavior, history migration, and MeaningGuard heuristics. It does not replace live Sarvam integration tests, browser microphone tests, account access-control tests, or a full e2e suite.
 
 ## Deployment
 
@@ -68,7 +68,7 @@ Deployment has not been configured or verified. Intended split: serve the Vite b
 
 ## Evaluation and privacy
 
-The reference dataset is empty and no quality or latency result is claimed. Add consented, manually verified examples to `evaluation/references.jsonl`, then run `node evaluation/evaluate.mjs`. Audio is buffered in memory for a request and not intentionally saved by this app. Text history is browser-local and can be cleared in History. Sarvam provider processing terms apply to audio sent for transcription.
+MeaningGuard checks selected numbers, currency, address, direction, instruction, negation, and user-saved term patterns. It prompts for review and does not prove semantic equivalence. The reference dataset is empty and no quality or latency result is claimed. Add consented, manually verified examples to `evaluation/references.jsonl`, then run `node evaluation/evaluate.mjs`. Audio is buffered in memory for a request and not intentionally saved by this app. Text history is browser-local and can be cleared in History. Sarvam provider processing terms apply to audio sent for transcription.
 
 ## Project documentation
 
