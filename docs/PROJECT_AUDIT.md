@@ -8,7 +8,7 @@ The repository is a React 19, TypeScript, Vite, Express 5 application. Commit `0
 
 ## Existing implementation
 
-- `web/`: React app with microphone recording/upload, editable transcript and translation, text input, playback, share/copy, local history, language selection, browser signal checks and conversation components.
+- `web/`: React app with microphone recording/upload, editable transcript and translation, text input, playback, share/copy, browser-local conversation history, Smart Info Capture and category filtering, language selection and browser signal checks.
 - `server/`: Express routes for health, language capabilities, Saaras transcription, translation routing and Bulbul speech. Zod request validation, Helmet, CORS, rate limiting and in-memory upload buffering are present.
 - `server/src/languages.ts`: centralized capability registry. Sarvam Translate is marked for the supported 23 language codes; Mayura and Bulbul have narrower capability flags. Preserve these per-product distinctions.
 - `evaluation/`: reproducible reference-driven harness and 10 licensed clean read-speech seed cases. The references have not been independently reviewed; no quality score is claimed.
@@ -18,7 +18,7 @@ The repository is a React 19, TypeScript, Vite, Express 5 application. Commit `0
 
 The Saaras v4, Sarvam Translate/Mayura and Bulbul v4 Flash integrations use the official `sarvamai` SDK from the backend. API keys are not sent to the browser. Audio upload is limited to 12 MB and client-reported duration to 30 seconds; MIME and size are validated. Browser checks report RMS, clipping and silence, and browser capture requests standard suppression constraints. These checks do not establish recognition confidence or guarantee noise removal.
 
-Family-specific screens and local preferences can be adapted into general conversation, traveller and language settings experiences. Local history is not synced, encrypted, or access controlled. MeaningGuard currently performs exact number and user-entered term checks only; it is not semantic verification. There is no server persistence, account system, automated audio enhancement, VAD/SNR, or live/realtime streaming.
+Conversation, Traveller Mode and language settings are implemented in the existing React app. Local history and Info Capture are not synced, encrypted, or access controlled. MeaningGuard and Info Capture use transparent text-pattern heuristics; neither establishes semantic correctness or truth. There is no server persistence, account system, automated audio enhancement, VAD/SNR, or live/realtime streaming.
 
 ## Provider verification status
 
@@ -29,7 +29,7 @@ Capability flags and model routing were previously aligned to Sarvam's official 
 1. Establish BashaBridge branding and replace family-only navigation/copy with Translator, Conversation, Traveller Mode, Info Capture, History and Settings.
 2. Make English and an explicitly selected Indian language the default pair; support both directions and swap without changing pages. Preserve provider capability validation and make TTS optional where unsupported.
 3. Keep conversation history local and user controlled; expose clear review warnings and transcript editing.
-4. Add honest traveller-focused large controls and explicit local save-to-info cards, with deterministic extraction and visible uncertainty.
+4. Completed traveller-focused controls and explicit local save-to-info cards, with deterministic extraction and visible uncertainty.
 5. Improve MeaningGuard number, entity and negation checks only with clear heuristic labels; do not claim semantic correctness.
 6. Maintain the evaluation system and expand coverage with reviewed references without inventing metrics.
 
@@ -56,3 +56,7 @@ Saaras requests now use validated user-added terms (maximum 50, 64 Unicode code 
 A process-local idempotency cache coalesces requests carrying the same client retry key for up to two minutes. It is bounded to 256 entries; it does not deduplicate across processes or restarts. Frontend submit locks remain in place.
 
 Audio quality tests, keyterm validation, mocked Saaras request tests, idempotency tests and existing route/MeaningGuard tests run under `npm test`. The seed has ten licensed read-speech clips across Telugu, Hindi, Tamil, Kannada, Malayalam, Gujarati, Punjabi, Odia, Nepali and English. Source-provided transcript references are not independently verified, and the seed has no noisy/code-mixed cases. A large FLEURS test parquet exceeded the dataset viewer scan cap; smaller validation clips were available for nine languages. There is no API key for live evaluation. These are open coverage tasks, not measured failures or performance results.
+
+## Milestone 5 audit
+
+Smart Info Capture uses a client-side deterministic pattern matcher over each turn's current transcript and displayed translation. It preserves matched text and the exact source turn, plus machine transcript, edited transcript and translation context. Every suggestion remains `needs-review`; a user can edit category/value, confirm, or reject. Only confirmed suggestions enter the browser-local Saved Information collection. Saved items retain the original extracted value and category after subsequent edits. No information-extraction request or extra external service is used. Matching is English-oriented and may miss or misclassify translated text; it is not a verified entity extraction model. See [`SMART_INFO_CAPTURE.md`](SMART_INFO_CAPTURE.md).

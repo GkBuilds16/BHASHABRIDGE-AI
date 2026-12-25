@@ -11,6 +11,7 @@ Built for Sarvam AI Year-End Hackathon 2026 · **Voice-first communication acros
 - On-device language and accessibility preferences: two speaker labels, the preferred language pair, speech output and reading size. These settings are local to this browser and do not create an account.
 - Voice message flow: record/upload → Saaras v4 transcript → model-routed translation → Bulbul v4 Flash voice generation. Both text sides remain editable, and the original recording can be replayed during the current page session.
 - Two-way, turn-by-turn message history with original/translated text, timestamps, and reply direction.
+- Smart Info Capture suggests literal destinations, transport details, prices, dates/times, contacts, directions and instructions from conversation turns. Every suggestion needs user review and confirmation before it is saved in the browser-local collection.
 - Saaras v4 code-mixed transcription with up to 50 validated user keyterms, language-selection safeguards, and editable original/recognized transcript versions.
 - Audio signal feedback for duration, silence-level signal, RMS level, peak and clipping. Browser noise suppression is optional and device dependent; uploaded audio is not denoised by BashaBridge.
 - MeaningGuard: number, currency, name/term, address, direction, instruction and negation review prompts with side-by-side evidence and an explicit user-check action. This is a heuristic, not a semantic score.
@@ -70,9 +71,11 @@ Deployment has not been configured or verified. Intended split: serve the Vite b
 
 ## Evaluation and privacy
 
-MeaningGuard checks selected numbers, dates/times, currency, address, direction, instruction, negation, and user-saved term patterns. It prompts for review and does not prove semantic equivalence. No benchmark results are claimed. `evaluation/cases.jsonl` contains ten attributed clean read-speech cases; it has no noisy or code-mixed cases, and source transcripts have not been independently verified by BashaBridge. Run `npm run evaluate:run` against a configured local API, then manually review its transcript/translation output before running `npm run evaluate`. Audio is buffered in memory for a request and not intentionally saved by this app. Text history is browser-local and can be cleared in History. Sarvam provider processing terms apply to audio sent for transcription.
+MeaningGuard checks selected numbers, dates/times, currency, address, direction, instruction, negation, and user-saved term patterns. Smart Info Capture also uses browser-local text patterns and requires review before saving. Neither establishes semantic equivalence or factual truth. No benchmark results are claimed. `evaluation/cases.jsonl` contains ten attributed clean read-speech cases; it has no noisy or code-mixed cases, and source transcripts have not been independently verified by BashaBridge. Run `npm run evaluate:run` against a configured local API, then manually review its transcript/translation output before running `npm run evaluate`. Audio is buffered in memory for a request and not intentionally saved by this app. Text history is browser-local and can be cleared in History. Conversation and saved information can be cleared in Traveller Mode. Sarvam provider processing terms apply to audio sent for transcription.
 
 ## Project documentation
+
+- [Smart Info Capture](docs/SMART_INFO_CAPTURE.md)
 
 - [Audit](docs/PROJECT_AUDIT.md) · [Transformation plan](docs/TRANSFORMATION_PLAN.md)
 - [Architecture](docs/ARCHITECTURE.md) · [Audio pipeline](docs/AUDIO_PIPELINE.md)

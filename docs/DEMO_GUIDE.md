@@ -13,8 +13,13 @@ Start the app using [Local setup](LOCAL_SETUP.md). Confirm `/api/health` reports
 5. Edit one transcript or translation. The edited value changes while its machine-generated reference remains available.
 6. Review any MeaningGuard warning and compare its original and translated evidence. Mark it reviewed only after checking it.
 7. Pause and resume, then end the conversation. Open Conversation history to revisit the complete turns, and clear saved conversations to demonstrate deletion.
+8. Expand a turn's Smart Info Capture suggestions. Show the matched evidence and machine transcript, edited transcript and translation context.
+9. Edit a suggestion, change its category and confirm it. Reject another suggestion, then open Saved Information to filter, copy, edit or view the originating turn.
+10. Use “Delete all saved information” and confirm the browser-local collection is cleared.
 
 Only claim live provider output when the server has a configured Sarvam key and the current request succeeded. If showing automated tests or another mocked environment, label those responses as mocked; the app does not substitute fake provider results.
+
+Info Capture suggestions use local English-oriented text patterns, not a verified extraction model. Call them suggestions, show their exact matched evidence, and do not present them as verified facts until a user confirms them.
 
 ## Honest demo notes
 

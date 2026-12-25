@@ -21,7 +21,7 @@ A voice-first communication tool for conversations between English and supported
 - Translator: language pair, record/upload, transcript and translation, playback, correction, retry and save.
 - Conversation: alternating messages on this device, original and translated text, timestamps and replay.
 - Traveller Mode: the same core translator with large accessible controls and short practical communication prompts; no booking, maps or chatbot features.
-- Info Capture: explicitly saved items, original and translated transcripts, editable extracted fields, search, category filtering and deletion.
+- Info Capture: heuristic turn suggestions, user-reviewed confirmation, editable saved fields, category filtering, source-turn links and deletion. It does not claim verified entity extraction.
 - Settings/privacy: language defaults, text size, audio behavior and plain language data-handling details.
 - Evaluation: developer-facing, reference-based results only; empty data must display no score.
 

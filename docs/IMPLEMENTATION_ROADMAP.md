@@ -32,8 +32,9 @@
 
 ## Milestone 5 — Smart Info Capture
 
-- Add explicit save, deterministic extraction, editable fields, original/translated transcript retention, search/filter, timestamps and deletion.
-- Store only in browser local storage and label extracted fields as uncertain when applicable.
+- Added local heuristic suggestions for literal addresses/destinations, directions/landmarks, transit, prices, dates/times, labeled phone numbers, instructions and other turn text.
+- Added an evidence review card, edit/category controls, confirm/reject actions and saved-item category filtering, editing, copying, source-turn navigation and deletion.
+- Persist confirmed items and rejected suggestion IDs in browser local storage. Patterns remain English-oriented and every proposed value requires user review.
 
 ## Milestone 6 — Evaluation and release readiness
 
