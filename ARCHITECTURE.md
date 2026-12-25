@@ -12,13 +12,13 @@ Browser mic / audio upload / typed text
   └─ POST /api/speak ── Bulbul v4 Flash ── WAV playback/download
 ```
 
-The React app is in `web/`; the Express API is in `server/`. The backend owns the Sarvam SDK client and never returns or logs the API key. `server/src/languages.ts` is the shared backend capability registry exposed by `/api/languages`; a frontend fallback keeps the selectors readable if that endpoint is unavailable.
+The React app is in `web/`; family home, preferences, and conversation components are in `web/src/FamilyPages.tsx`, with shared local preference/message types in `web/src/familyTypes.ts`. The Express API is in `server/`. The backend owns the Sarvam SDK client and never returns or logs the API key. `server/src/languages.ts` is the shared backend capability registry exposed by `/api/languages`; a frontend fallback keeps the selectors readable if that endpoint is unavailable. `server/src/translation-routing.ts` and `server/src/audio-validation.ts` hold separately tested provider routing and upload validation rules.
 
 ## Service boundaries
 
-Implemented: request validation, Sarvam transcription, model-aware translation routing, TTS generation, browser recording, audio quality analysis, and local history. The UI contains a simple turn-by-turn conversation mode. Translation context from previous turns is not sent to Sarvam.
+Implemented: request validation, Sarvam transcription, model-aware translation routing, TTS generation, browser recording, audio quality analysis, and local history. The UI contains a family home, local preference form, two-way turn-by-turn message thread, voice-message flow, text translation mode, and a heuristic MeaningGuard review panel. Translation context from previous turns is not sent to Sarvam.
 
-Not yet separate production services: `AudioCaptureService`, `NoiseSuppressionService`, `VoiceActivityDetectionService`, `RecognitionRecoveryService`, and `TranscriptCorrectionService`. There is no VAD, audio enhancement model, second recognition, disagreement detection, transcript LLM correction, or realtime WebSocket integration. The browser’s native constraints can be unsupported and are not equivalent to a tested enhancement model.
+Not yet separate production services: `AudioCaptureService`, `NoiseSuppressionService`, `VoiceActivityDetectionService`, `RecognitionRecoveryService`, and `TranscriptCorrectionService`. There is no VAD, audio enhancement model, second recognition, disagreement detection, transcript LLM correction, realtime WebSocket integration, authentication, or family message authorization. The browser’s native constraints can be unsupported and are not equivalent to a tested enhancement model.
 
 ## Persistence and deployment
 

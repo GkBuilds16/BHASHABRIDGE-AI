@@ -7,7 +7,7 @@
 3. `MediaRecorder` captures a supported WebM or MP4 format. A user can stop and replay the original recording or upload a file.
 4. The browser decodes audio and measures RMS level, clipped sample fraction, and near-silent sample fraction. Warnings describe these measurements, not speech probability, SNR, or word accuracy.
 5. The app sends one clip to the backend. Saaras v4 REST supports at most 30 seconds. Upload requests are capped at 12 MB.
-6. The original clip remains available in browser memory for replay during the current page session. BhashaBridge does not persist the audio.
+6. The original clip remains available in browser memory for replay during the current page session. FamilyBridge does not persist the audio.
 
 ## Explicit limitations
 

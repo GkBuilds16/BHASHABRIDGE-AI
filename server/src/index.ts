@@ -6,7 +6,9 @@ import multer from "multer";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { SarvamAIClient } from "sarvamai";
-import { languages, mayuraPair } from "./languages.js";
+import { languages } from "./languages.js";
+import { isSupportedAudioMime, validateAudioUpload } from "./audio-validation.js";
+import { resolveTranslationRoute } from "./translation-routing.js";
 
 const app = express();
 type SpeechRequest = Parameters<SarvamAIClient["speechToText"]["transcribe"]>[0];
@@ -19,7 +21,7 @@ app.use(helmet());
 app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:5173" }));
 app.use(express.json({ limit: "64kb" }));
 app.use("/api", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: "draft-8", legacyHeaders: false }));
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => cb(null, /^(audio\/(wav|mpeg|mp3|aac|flac|ogg|webm|mp4|x-m4a)|video\/webm|application\/octet-stream)$/i.test(file.mimetype)) });
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 12 * 1024 * 1024, files: 1 }, fileFilter: (_req, file, cb) => { if (isSupportedAudioMime(file.mimetype)) cb(null, true); else cb(new Error("Unsupported audio format")); } });
 const apiReady = (_req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (!client) return res.status(503).json({ error: "Sarvam is not configured. Add SARVAM_API_KEY to the server environment." });
   next();
@@ -32,7 +34,8 @@ app.get("/api/languages", (_req, res) => res.json(languages));
 app.post("/api/transcribe", apiReady, upload.single("audio"), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: "Choose an audio recording first." });
   const seconds = Number(req.body.durationSeconds);
-  if (Number.isFinite(seconds) && seconds > 30) return res.status(413).json({ error: "Saaras REST accepts clips up to 30 seconds. Shorten this recording and retry." });
+  const uploadProblem = validateAudioUpload({ mime: req.file.mimetype, size: req.file.size, durationSeconds: seconds });
+  if (uploadProblem) return res.status(uploadProblem.includes("30 seconds") || uploadProblem.includes("12 MB") ? 413 : 400).json({ error: uploadProblem });
   try {
     const model = "saaras:v4";
     const mode = req.body.mode === "codemix" ? "codemix" : "transcribe";
@@ -51,18 +54,14 @@ app.post("/api/translate", apiReady, async (req, res) => {
   const parsed = translationSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid translation request." });
   const { text, sourceLanguage, targetLanguage, style } = parsed.data;
-  const source = sourceLanguage === "auto" && targetLanguage === "en-IN" ? "auto" : lang.safeParse(sourceLanguage).success ? sourceLanguage : null;
+  const source = sourceLanguage === "auto" ? "auto" : lang.safeParse(sourceLanguage).success ? sourceLanguage : null;
   if (!source) return res.status(400).json({ error: "Unsupported source language." });
-  if (source === "auto" && style === "formal") return res.status(422).json({ error: "Formal translation needs a selected source language. Mayura can auto-detect supported source languages for conversational translation to English." });
-  const useMayura = style === "natural" && (source === "auto" ? targetLanguage === "en-IN" : Boolean(mayuraPair(source, targetLanguage)));
-  if (useMayura && text.length > 1000) return res.status(422).json({ error: "Mayura accepts up to 1,000 characters. Shorten this message or choose formal translation." });
-  const model = useMayura ? "mayura:v1" : "sarvam-translate:v1";
-  if (style === "natural" && !useMayura && source !== "auto" && source !== "en-IN" && targetLanguage !== "en-IN") {
-    return res.status(422).json({ error: "Natural conversational translation is verified for Mayura only on Indian↔English pairs. Choose formal style for this language pair." });
-  }
+  const decision = resolveTranslationRoute(source, targetLanguage, style, text.length);
+  if ("error" in decision) return res.status(422).json({ error: decision.error });
+  const { model, mode, style: actualStyle } = decision.route;
   try {
-    const response = await client!.text.translate({ input: text, source_language_code: source as TranslationRequest["source_language_code"], target_language_code: targetLanguage as TranslationRequest["target_language_code"], model, mode: useMayura ? "modern-colloquial" : "formal" });
-    res.json({ translatedText: response.translated_text, model, style: useMayura ? "natural" : "formal" });
+    const response = await client!.text.translate({ input: text, source_language_code: source as TranslationRequest["source_language_code"], target_language_code: targetLanguage as TranslationRequest["target_language_code"], model, mode });
+    res.json({ translatedText: response.translated_text, model, style: actualStyle });
   } catch (error) { res.status(502).json({ error: publicError(error) }); }
 });
 
@@ -88,4 +87,4 @@ app.use((error: unknown, _req: express.Request, res: express.Response, _next: ex
   if (error instanceof multer.MulterError) return res.status(error.code === "LIMIT_FILE_SIZE" ? 413 : 400).json({ error: error.code === "LIMIT_FILE_SIZE" ? "Audio must be 12 MB or smaller." : "Upload one audio file at a time." });
   return res.status(400).json({ error: "Audio upload was not accepted. Use WAV, MP3, AAC, FLAC, OGG, M4A, or WebM." });
 });
-app.listen(port, () => console.log(`BhashaBridge API listening on ${port}; Sarvam ${client ? "configured" : "not configured"}`));
+app.listen(port, () => console.log(`FamilyBridge API listening on ${port}; Sarvam ${client ? "configured" : "not configured"}`));
